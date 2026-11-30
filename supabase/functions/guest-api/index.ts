@@ -132,7 +132,7 @@ Deno.serve(async(req:Request)=>{
   }
 
   if(body.action==="menu"){
-   const [c,i]=await Promise.all([db.from("menu_categories").select("id,name_fr,name_en,name_ar,sort_order").eq("restaurant_id",guest.restaurant_id).eq("is_active",true).order("sort_order"),db.from("menu_items").select("id,category_id,name_fr,name_en,name_ar,description_fr,description_en,description_ar,price,currency").eq("restaurant_id",guest.restaurant_id).eq("is_available",true).order("sort_order").order("name_fr")]);
+   const [c,i]=await Promise.all([db.from("menu_categories").select("id,name_fr,name_en,name_ar,sort_order").eq("restaurant_id",guest.restaurant_id).eq("is_active",true).order("sort_order"),db.from("menu_items").select("id,category_id,name_fr,name_en,name_ar,description_fr,description_en,description_ar,price,currency,image_url").eq("restaurant_id",guest.restaurant_id).eq("is_available",true).order("sort_order").order("name_fr")]);
    if(c.error)throw c.error;if(i.error)throw i.error;
    return reply({categories:c.data||[],items:i.data||[],table_number:guest.dining_tables.table_number,restaurant:guest.restaurants.name});
   }
