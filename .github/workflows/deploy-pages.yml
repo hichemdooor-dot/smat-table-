@@ -36,6 +36,8 @@ jobs:
           VITE_SUPABASE_ANON_KEY: sb_publishable_4XFkq97bnbQio9fj2-6ZIg_3nnn7oJz
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
