@@ -43,7 +43,6 @@ export default function Management({profile,lang,defaultTab='tables'}){
  const labelCategory=x=>lang==='ar'?(x.name_ar||x.name_fr):lang==='en'?(x.name_en||x.name_fr):x.name_fr
  const labelItem=x=>lang==='ar'?(x.name_ar||x.name_fr):lang==='en'?(x.name_en||x.name_fr):x.name_fr
  return <section className="manage-page" dir={dir}>
-  <div className="manage-tabs"><button className={tab==='tables'?'active':''} onClick={()=>setTab('tables')}>{t.tables}</button><button className={tab==='menu'?'active':''} onClick={()=>setTab('menu')}>{t.menu}</button><button className={tab==='staff'?'active':''} onClick={()=>setTab('staff')}>{t.staff}</button></div>
   {message&&<div className="manage-message">{message}</div>}
   {tab==='tables'?<><form className="manage-form table-form" onSubmit={createTable}><h2>{t.newTable}</h2><label>{t.number}<input required value={tableNumber} onChange={e=>setTableNumber(e.target.value)} placeholder="01"/></label><label>{t.capacity}<input type="number" min="1" max="30" value={capacity} onChange={e=>setCapacity(e.target.value)}/></label><button className="primary" disabled={busy}>{busy?t.loading:t.add}</button></form>
    <div className="manage-section-head"><h2>{t.tables}</h2><button className="secondary" onClick={()=>window.print()} disabled={!tables.length}>{t.print}</button></div>
