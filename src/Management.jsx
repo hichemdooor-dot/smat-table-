@@ -42,7 +42,7 @@ export default function Management({profile,lang,defaultTab='tables'}){
  const copyLink=async x=>{await navigator.clipboard.writeText(url(x));setMessage(t.saved)}
  const labelCategory=x=>lang==='ar'?(x.name_ar||x.name_fr):lang==='en'?(x.name_en||x.name_fr):x.name_fr
  const labelItem=x=>lang==='ar'?(x.name_ar||x.name_fr):lang==='en'?(x.name_en||x.name_fr):x.name_fr
- return <section className="manage-page" dir={dir}>
+ return <section className="manage-page" dir={dir}><div className="manage-visual-banner"><div><span>SMART TABLE · MANAGEMENT</span><h2>{t.menu} &amp; restaurant control</h2></div></div>
   {message&&<div className="manage-message">{message}</div>}
   {tab==='tables'?<><form className="manage-form table-form" onSubmit={createTable}><h2>{t.newTable}</h2><label>{t.number}<input required value={tableNumber} onChange={e=>setTableNumber(e.target.value)} placeholder="01"/></label><label>{t.capacity}<input type="number" min="1" max="30" value={capacity} onChange={e=>setCapacity(e.target.value)}/></label><button className="primary" disabled={busy}>{busy?t.loading:t.add}</button></form>
    <div className="manage-section-head"><h2>{t.tables}</h2><button className="secondary" onClick={()=>window.print()} disabled={!tables.length}>{t.print}</button></div>
