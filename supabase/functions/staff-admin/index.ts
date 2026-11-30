@@ -87,6 +87,7 @@ Deno.serve(async (req: Request) => {
         .select("user_id,role").eq("user_id", staffId).eq("restaurant_id", requester.restaurant_id).single();
       if (error || !target) return reply({ error: "Staff member not found." }, 404);
       if (target.role === "owner") return reply({ error: "The owner account is protected." }, 403);
+      if (target.role === "admin" && requester.role !== "owner") return reply({ error: "Only the owner can manage another admin." }, 403);
       const changes: Record<string, unknown> = {};
       if (typeof body.is_active === "boolean") changes.is_active = body.is_active;
       if (typeof body.display_name === "string") {
