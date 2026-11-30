@@ -9,7 +9,7 @@ const words={
  ar:{tables:'الطاولات ورموز QR',menu:'القائمة',newTable:'إضافة طاولة',number:'رقم الطاولة',capacity:'عدد المقاعد',add:'إضافة',qr:'رمز QR للطاولة',print:'طباعة الرموز',copy:'نسخ الرابط',categories:'الفئات',category:'الفئة',newCategory:'فئة جديدة',fr:'الاسم بالفرنسية',en:'الاسم بالإنجليزية',ar:'الاسم بالعربية',item:'الطبق',price:'السعر (دج)',newItem:'إضافة طبق',save:'حفظ',available:'متوفر',unavailable:'غير متوفر',emptyTables:'لا توجد طاولات.',emptyMenu:'لا توجد أطباق.',saved:'تم الحفظ.',loading:'جار التحميل…',open:'فتح صفحة الزبون',delete:'حذف'}
 }
 export default function Management({profile,lang}){
- const t=words[lang]||words.fr,dir=lang==='ar'?'rtl':'ltr'
+ const t=words[lang]||words.fr,dir=lang==='ar'?'rtl':'ltr'\n const money=v=>new Intl.NumberFormat(lang==='fr'?'fr-FR':lang==='ar'?'ar-DZ':'en-GB',{style:'currency',currency:'DZD',maximumFractionDigits:0}).format(Number(v||0))
  const [tab,setTab]=useState('tables'),[tables,setTables]=useState([]),[categories,setCategories]=useState([]),[items,setItems]=useState([])
  const [tableNumber,setTableNumber]=useState(''),[capacity,setCapacity]=useState('4')
  const [cat,setCat]=useState({name_fr:'',name_en:'',name_ar:''})
