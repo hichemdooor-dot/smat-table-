@@ -69,11 +69,13 @@ Never place a Supabase service-role or secret key in Vite environment variables 
 - Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Pages environment settings.
 
 ## Database and Edge Function
+- All seven applied database migrations are tracked under `supabase/migrations`, including the Phase 1 foundation and policy/FK fixes.
 - The Phase 2 transactional order workflow and indexes are recorded under `supabase/migrations`.
 - The guest API source is `supabase/functions/guest-api/index.ts`.
 - The owner/admin staff API source is `supabase/functions/staff-admin/index.ts`.
 - The background push sender is `supabase/functions/push-dispatch/index.ts`; Postgres dispatches notification inserts through pg_net.
-- The `guest-api` Edge Function is deployed to the SMART TABLE Supabase project.
+- All three Edge Functions (`guest-api`, `staff-admin`, `push-dispatch`) are deployed and active in the SMART TABLE Supabase project.
+- `supabase/config.toml` preserves per-function JWT verification: guest API and push dispatch validate their own tokens/secrets; staff administration requires Supabase Auth JWT.
 - Guest sessions are random tokens; only SHA-256 hashes are stored in the database.
 - Guest menu/order/state access goes through the Edge Function; guest tables are not exposed directly to anonymous clients.
 
@@ -88,6 +90,7 @@ The Phase 3 shared-table notification trigger and migration are in `supabase/mig
 - Test QR ordering and background push delivery on at least two real phones and a kitchen tablet before live service.
 
 ## Not yet production-complete
+- Cloudflare Pages has not yet been connected or deployed.
 - **Push opt-in:** customers must tap the notification control and allow notifications. Background delivery depends on browser/device support and network availability; the order page also polls for live updates while open.
 - **Staff invitations:** owner/admin invitations and role/active-state management are implemented through a protected Edge Function. Configure custom SMTP and Auth redirect URLs before inviting real staff.
 - **Operational controls:** category editing/deletion, ticket recall/history, kitchen routing/printers, menu images/modifiers and optional payment/POS integrations remain future enhancements. Table activation/deactivation and item availability are implemented.
@@ -95,6 +98,7 @@ The Phase 3 shared-table notification trigger and migration are in `supabase/mig
 
 ## Security notes
 - Publishable key only in the browser.
+- `guest_sessions` and `device_subscriptions` intentionally have no `anon`/`authenticated` RLS policies; the server-side Edge Functions access them with service credentials.
 - Guest API uses server-side service credentials.
 - Guest QR sessions expire after 12 hours and have a per-table start rate limit.
 - RLS is enabled across the public application tables.
