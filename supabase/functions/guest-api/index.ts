@@ -40,6 +40,57 @@ Deno.serve(async(req:Request)=>{
   }
   const guest=await sessionFor(db,String(body.token||""));
   if(!guest)return reply({error:"Your table session expired. Scan the QR code again."},401);
+  if(body.action==="push_config"){
+   let {data:config,error:configError}=await db.rpc("smart_table_get_push_config");
+   if(configError)throw configError;
+   if(!config?.vapid_public_key||!config?.vapid_private_key||!config?.webhook_secret){
+    const pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+    const pub=await crypto.subtle.exportKey("jwk",pair.publicKey);
+    const priv=await crypto.subtle.exportKey("jwk",pair.privateKey);
+    if(!pub.x||!pub.y||!priv.d)throw new Error("Could not initialize push keys");
+    const decode=(value:string)=>Uint8Array.from(atob(value.replaceAll("-","+").replaceAll("_","/")+"===".slice((value.length+3)%4)),c=>c.charCodeAt(0));
+    const encode=(value:Uint8Array)=>btoa(String.fromCharCode(...value)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
+    const publicKey=encode(new Uint8Array([4,...decode(pub.x),...decode(pub.y)]));
+    const privateKey=priv.d;
+    const hookSecret=encode(crypto.getRandomValues(new Uint8Array(48)));
+    const {error:saveError}=await db.rpc("smart_table_store_push_config",{p_vapid_public_key:publicKey,p_vapid_private_key:privateKey,p_webhook_secret:hookSecret});
+    if(saveError){
+      const {data:retryConfig,error:retryError}=await db.rpc("smart_table_get_push_config");
+      if(retryError||!retryConfig?.vapid_public_key)throw saveError;
+      config=retryConfig;
+    }else{
+      const {data:savedConfig,error:savedError}=await db.rpc("smart_table_get_push_config");
+      if(savedError)throw savedError;
+      config=savedConfig;
+    }
+   }
+   return reply({public_key:config.vapid_public_key});
+  }
+
+  if(body.action==="subscribe"){
+   const subscription=body.subscription||{};
+   const endpoint=String(subscription.endpoint||"");
+   const p256dh=String(subscription.keys?.p256dh||"");
+   const auth=String(subscription.keys?.auth||"");
+   let parsed:URL;
+   try{parsed=new URL(endpoint)}catch{return reply({error:"Invalid push endpoint."},400)}
+   if(parsed.protocol!=="https:"||endpoint.length>2048||p256dh.length<20||auth.length<12||p256dh.length>256||auth.length>256){
+    return reply({error:"Invalid push subscription."},400);
+   }
+   const {error}=await db.from("device_subscriptions").upsert({
+    guest_session_id:guest.id,endpoint,p256dh_key:p256dh,auth_key:auth,last_seen_at:new Date().toISOString()
+   },{onConflict:"endpoint"});
+   if(error)throw error;
+   return reply({success:true});
+  }
+
+  if(body.action==="unsubscribe"){
+   const endpoint=String(body.endpoint||"");
+   const {error}=await db.from("device_subscriptions").delete().eq("guest_session_id",guest.id).eq("endpoint",endpoint);
+   if(error)throw error;
+   return reply({success:true});
+  }
+
   if(body.action==="menu"){
    const [c,i]=await Promise.all([db.from("menu_categories").select("id,name_fr,name_en,name_ar,sort_order").eq("restaurant_id",guest.restaurant_id).eq("is_active",true).order("sort_order"),db.from("menu_items").select("id,category_id,name_fr,name_en,name_ar,description_fr,description_en,description_ar,price,currency").eq("restaurant_id",guest.restaurant_id).eq("is_available",true).order("sort_order").order("name_fr")]);
    if(c.error)throw c.error;if(i.error)throw i.error;
