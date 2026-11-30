@@ -14,3 +14,33 @@
 .guest-modal-primary{border:0;background:#203d6b;color:white}
 .guest-modal-secondary{border:1px solid #e1e6ed;background:white;color:#526174;margin-top:9px}
 @keyframes guest-modal-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+
+/* SMART TABLE customer menu vibrant theme */
+.guest-shell{background:linear-gradient(145deg,#f2f6ff 0%,#f8f4ff 48%,#effbfc 100%);color:#17243b}
+.guest-header{background:#ffffffed;border-bottom:1px solid #e5eaf4;box-shadow:0 5px 22px #304b8010;backdrop-filter:blur(14px)}
+.guest-brand .brand-mark{background:linear-gradient(135deg,#20c4d1,#4e70ef 55%,#9862ed);box-shadow:0 6px 16px #4d74e940}
+.guest-intro{background:linear-gradient(110deg,#263f86,#5a55c9 58%,#8356d8);color:#fff;border-radius:22px;padding:26px 28px;margin-top:24px;box-shadow:0 14px 30px #4558b52b}
+.guest-intro .eyebrow,.guest-intro p{color:#dbe5ff}
+.guest-intro h1{color:#fff}
+.guest-content{padding-top:2px}
+.guest-menu,.guest-cart,.guest-live{border:1px solid #e4e9f5;border-radius:18px;box-shadow:0 12px 30px #304b8010}
+.guest-menu-tools input{background:#f8faff;border-color:#e0e7f4}
+.guest-menu-tools input:focus{border-color:#6478ed;box-shadow:0 0 0 3px #6478ed1a}
+.category-strip button{background:#f0f3fb;color:#53627b;border-radius:999px}
+.category-strip button.selected{background:linear-gradient(100deg,#315eea,#7957e8);box-shadow:0 6px 15px #4967dc35}
+.guest-item{border-color:#edf0f7}
+.guest-item-copy strong{color:#315eea}
+.guest-add{background:linear-gradient(110deg,#e9efff,#f1eaff);border:1px solid #dce4ff;color:#3155c6;border-radius:10px}
+.guest-add:active{transform:scale(.97)}
+.guest-cart,.guest-live{background:#fff}
+.guest-submit{background:linear-gradient(110deg,#315eea,#7957e8);box-shadow:0 8px 18px #4967dc35;border-radius:11px}
+.guest-submit:disabled{box-shadow:none}
+.guest-total strong{color:#315eea}
+.guest-order{border-color:#edf0f7}
+.guest-toast{background:linear-gradient(100deg,#ddf8ed,#e4f5ff);color:#087b53}
+.guest-modal{border:1px solid #e6e9f5}
+.guest-modal-icon{background:linear-gradient(135deg,#e0f7fb,#e8eaff,#f3e7ff);color:#4d5fe0}
+.guest-modal-primary{background:linear-gradient(100deg,#315eea,#7957e8);box-shadow:0 7px 17px #4967dc30}
+.guest-notify{color:#435b9b}
+@media(max-width:560px){.guest-intro{margin:16px 12px 18px;padding:22px 18px;border-radius:18px}.guest-content{padding-top:0}.guest-menu,.guest-cart,.guest-live{border-radius:15px}}
