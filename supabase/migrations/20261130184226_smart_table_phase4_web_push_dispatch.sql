@@ -1,5 +1,3 @@
--- SMART TABLE Phase 4: secure background Web Push dispatch.
--- pg_net queues asynchronous HTTP requests after the notification transaction commits.
 create extension if not exists pg_net;
 
 create or replace function public.smart_table_store_push_config(
