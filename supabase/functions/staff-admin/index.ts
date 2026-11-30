@@ -78,6 +78,26 @@ Deno.serve(async (req: Request) => {
       return reply({ success: true, staff_id: created.user.id });
     }
 
+
+    if (body.action === "delete") {
+      const staffId = String(body.user_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(staffId) || staffId === requesterId) return reply({ error: "Invalid staff selection." }, 400);
+      const { data: target, error: targetError } = await admin.from("profiles")
+        .select("*").eq("user_id", staffId).eq("restaurant_id", requester.restaurant_id).single();
+      if (targetError || !target) return reply({ error: "Staff member not found." }, 404);
+      if (target.role === "owner") return reply({ error: "The owner account is protected." }, 403);
+      if (target.role === "admin" && requester.role !== "owner") return reply({ error: "Only the owner can delete an admin." }, 403);
+      const { error: profileDeleteError } = await admin.from("profiles").delete().eq("user_id", staffId).eq("restaurant_id", requester.restaurant_id);
+      if (profileDeleteError) throw profileDeleteError;
+      const { error: authDeleteError } = await admin.auth.admin.deleteUser(staffId);
+      if (authDeleteError) {
+        const { error: restoreError } = await admin.from("profiles").insert(target);
+        if (restoreError) console.error("staff profile restore failed", restoreError);
+        console.error("staff auth deletion failed", authDeleteError);
+        return reply({ error: "The login account could not be deleted. The staff profile was restored where possible." }, 500);
+      }
+      return reply({ success: true, deleted: true });
+    }
     if (body.action === "update") {
       const staffId = String(body.user_id || "");
       if (!/^[0-9a-f-]{36}$/i.test(staffId) || staffId === requesterId) return reply({ error: "Invalid staff selection." }, 400);
