@@ -49,3 +49,29 @@ body{background:var(--st-bg);color:var(--st-ink)}
 .auth-card,.setup-card{box-shadow:0 24px 70px #354b8118}
 .auth-card input:focus{border-color:#6c67ec;box-shadow:0 0 0 3px #7666ed20}
 @media(max-width:560px){.sidebar{background:linear-gradient(100deg,#172b50,#3c438a)}.sidebar .nav-item.active{background:linear-gradient(100deg,#5b83ff,#8a65ec)}}
+
+
+/* Responsive dashboard hamburger navigation */
+.hamburger-button,.sidebar-close,.sidebar-backdrop{display:none}
+@media(max-width:700px){
+ .app-shell{display:block}
+ .hamburger-button{display:inline-flex;flex-direction:column;justify-content:center;gap:5px;width:42px;height:42px;padding:10px;border:1px solid #dfe6f4;border-radius:12px;background:#fff;box-shadow:0 5px 16px #243b6814;flex-shrink:0}
+ .hamburger-button span{display:block;width:19px;height:2px;border-radius:2px;background:#315eea}
+ .topbar-title{display:flex;align-items:center;gap:12px;min-width:0}
+ .topbar-title>div{min-width:0}
+ .sidebar{position:fixed;z-index:1002;inset:0 auto 0 0;width:min(290px,84vw);height:100dvh;padding:22px 18px;transform:translateX(-105%);transition:transform .24s ease;box-shadow:18px 0 45px #101d3b40;border:0;overflow-y:auto}
+ [dir="rtl"] .sidebar{inset:0 0 0 auto;transform:translateX(105%)}
+ .sidebar.sidebar-open{transform:translateX(0)}
+ .sidebar .brand{padding:0 0 28px}
+ .sidebar-close{display:grid;place-items:center;margin-left:auto;width:34px;height:34px;border:1px solid #ffffff40;border-radius:9px;background:#ffffff14;color:#fff;font-size:23px;line-height:1}
+ [dir="rtl"] .sidebar-close{margin-left:0;margin-right:auto}
+ .sidebar .nav-label{display:block;padding:8px 12px}
+ .sidebar .nav-item{display:flex;width:100%;align-items:center;margin:4px 0;padding:13px 12px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:13px;text-align:start}
+ .sidebar .nav-item.active{background:linear-gradient(100deg,#5b83ff,#8a65ec);border-color:transparent}
+ .sidebar-bottom{display:block;margin-top:auto}
+ .sidebar-bottom .user-chip{display:flex;padding:14px 5px;border-top:1px solid #ffffff26}
+ .sidebar-bottom .logout{width:100%}
+ .sidebar-backdrop{display:block;position:fixed;z-index:1001;inset:0;width:100%;height:100%;border:0;background:#101a32a8;backdrop-filter:blur(2px)}
+ .main-panel{padding:20px 14px}
+}
+@media(min-width:701px){.sidebar-close{display:none}}
