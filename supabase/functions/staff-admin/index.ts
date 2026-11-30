@@ -50,34 +50,32 @@ Deno.serve(async (req: Request) => {
       return reply({ staff: (profiles || []).map((p: any) => ({ ...p, email: emails.get(p.user_id) || "" })) });
     }
 
-    if (body.action === "invite") {
+    if (body.action === "create") {
       const email = String(body.email || "").trim().toLowerCase();
       const displayName = String(body.display_name || "").trim().slice(0, 80);
+      const password = String(body.password || "");
       const role = String(body.role || "");
       const language = ["fr", "en", "ar"].includes(body.preferred_language) ? body.preferred_language : "fr";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "Enter a valid email address." }, 400);
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return reply({ error: "Enter a valid email address." }, 400);
       if (displayName.length < 2) return reply({ error: "Enter a staff display name." }, 400);
+      if (password.length < 8 || password.length > 128) return reply({ error: "Password must contain between 8 and 128 characters." }, 400);
       if (!["waiter", "kitchen", "admin"].includes(role)) return reply({ error: "Invalid staff role." }, 400);
-      if (role === "admin" && requester.role !== "owner") return reply({ error: "Only the owner can invite an admin." }, 403);
-
-      const { data: users, error: usersError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      if (usersError) throw usersError;
-      let user = (users.users || []).find((u: any) => (u.email || "").toLowerCase() === email);
-      if (user) {
-        const { data: existing } = await admin.from("profiles").select("user_id,restaurant_id").eq("user_id", user.id).maybeSingle();
-        if (existing) return reply({ error: existing.restaurant_id === requester.restaurant_id ? "This person is already part of this restaurant." : "This account is already assigned to another restaurant." }, 409);
-      } else {
-        const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, { data: { display_name: displayName } });
-        if (inviteError) throw inviteError;
-        user = invited.user;
+      if (role === "admin" && requester.role !== "owner") return reply({ error: "Only the owner can create an admin account." }, 403);
+      const { data: created, error: createError } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { display_name: displayName } });
+      if (createError || !created.user?.id) {
+        const message = String(createError?.message || "");
+        if (/already|registered|exists|email_exists/i.test(message)) return reply({ error: "This email address is already registered. Use a different email." }, 409);
+        console.error("staff account creation failed", createError);
+        return reply({ error: "Account creation failed. Check the email address and password requirements." }, 400);
       }
-      if (!user?.id) throw new Error("Could not create the staff account.");
-      const { error: insertError } = await admin.from("profiles").insert({
-        user_id: user.id, restaurant_id: requester.restaurant_id,
-        display_name: displayName, role, preferred_language: language, is_active: true,
-      });
-      if (insertError) throw insertError;
-      return reply({ success: true, message: "Invitation prepared.", staff_id: user.id });
+      const { error: insertError } = await admin.from("profiles").insert({ user_id: created.user.id, restaurant_id: requester.restaurant_id, display_name: displayName, role, preferred_language: language, is_active: true });
+      if (insertError) {
+        const { error: rollbackError } = await admin.auth.admin.deleteUser(created.user.id);
+        if (rollbackError) console.error("staff account rollback failed", rollbackError);
+        console.error("staff profile creation failed", insertError);
+        return reply({ error: "The staff profile could not be created. No account was retained." }, 500);
+      }
+      return reply({ success: true, staff_id: created.user.id });
     }
 
     if (body.action === "update") {
