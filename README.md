@@ -26,7 +26,8 @@ SMART TABLE intentionally focuses on dine-in ordering and pickup notification. I
 - Browse categories, search items, adjust quantities and submit an order.
 - Add an optional kitchen note.
 - See table orders and each dish's preparation/ready status.
-- Receive in-page alerts and vibration (where supported).\n- Opt in to background Web Push notifications through the service worker; the private VAPID key is generated server-side and stored in Supabase Vault.
+- Receive in-page alerts and vibration (where supported).
+- Opt in to background Web Push notifications through the service worker; the private VAPID key is generated server-side and stored in Supabase Vault.
 
 ### Waiter
 - Sign in with Supabase Auth.
@@ -70,17 +71,26 @@ Never place a Supabase service-role or secret key in Vite environment variables 
 ## Database and Edge Function
 - The Phase 2 transactional order workflow and indexes are recorded under `supabase/migrations`.
 - The guest API source is `supabase/functions/guest-api/index.ts`.
-- The owner/admin staff API source is `supabase/functions/staff-admin/index.ts`.\n- The background push sender is `supabase/functions/push-dispatch/index.ts`; Postgres dispatches notification inserts through pg_net.
+- The owner/admin staff API source is `supabase/functions/staff-admin/index.ts`.
+- The background push sender is `supabase/functions/push-dispatch/index.ts`; Postgres dispatches notification inserts through pg_net.
 - The `guest-api` Edge Function is deployed to the SMART TABLE Supabase project.
 - Guest sessions are random tokens; only SHA-256 hashes are stored in the database.
 - Guest menu/order/state access goes through the Edge Function; guest tables are not exposed directly to anonymous clients.
 
 The Phase 3 shared-table notification trigger and migration are in `supabase/migrations`. The live database has the corresponding migration applied.
 
+## Production checklist
+- Set the Cloudflare Pages environment variables and connect the repository to Pages.
+- Set Supabase Auth Site URL and allowed redirect URLs to the deployed domain.
+- Configure a real SMTP provider for staff invitations and account recovery.
+- Enable Supabase leaked-password protection in Auth security settings.
+- Add the restaurant's real tables, categories and menu items in the owner dashboard.
+- Test QR ordering and background push delivery on at least two real phones and a kitchen tablet before live service.
+
 ## Not yet production-complete
 - **Push opt-in:** customers must tap the notification control and allow notifications. Background delivery depends on browser/device support and network availability; the order page also polls for live updates while open.
-- **Staff provisioning:** create new staff Auth users and profiles through a trusted owner/admin process. Do not let a public client self-assign a role.
-- **Operational controls:** category editing/deletion, table deactivation, ticket recall/history, kitchen routing/printers, menu images/modifiers and optional payment/POS integrations are not in this release.
+- **Staff invitations:** owner/admin invitations and role/active-state management are implemented through a protected Edge Function. Configure custom SMTP and Auth redirect URLs before inviting real staff.
+- **Operational controls:** category editing/deletion, ticket recall/history, kitchen routing/printers, menu images/modifiers and optional payment/POS integrations remain future enhancements. Table activation/deactivation and item availability are implemented.
 - **Validation:** complete an end-to-end live test with real table QR codes, staff accounts, menu records, multiple customer phones, and a full new → preparing → ready → collected cycle before using it for service.
 
 ## Security notes
