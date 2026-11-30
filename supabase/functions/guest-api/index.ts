@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization,x-client-info,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS","Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:cors});
@@ -27,6 +27,10 @@ Deno.serve(async(req:Request)=>{
    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(qr))return reply({error:"Invalid table QR code"},400);
    const {data:table,error}=await db.from("dining_tables").select("id,restaurant_id,table_number,is_active,restaurants(name,default_language,is_active)").eq("qr_token",qr).single();
    if(error||!table||!table.is_active||!table.restaurants?.is_active)return reply({error:"This table is not available"},404);
+   const since=new Date(Date.now()-10*60*1000).toISOString();
+   const {count:recent,error:rateError}=await db.from("guest_sessions").select("id",{count:"exact",head:true}).eq("table_id",table.id).gte("created_at",since);
+   if(rateError)throw rateError;
+   if((recent||0)>=25)return reply({error:"Too many scans at this table. Please try again shortly."},429);
    const token=newToken(),language=["fr","en","ar"].includes(body.language)?body.language:(table.restaurants.default_language||"fr");
    const {data:s,error:e}=await db.from("guest_sessions").insert({restaurant_id:table.restaurant_id,table_id:table.id,session_token_hash:await hash(token),language,expires_at:new Date(Date.now()+12*60*60*1000).toISOString()}).select("id,expires_at").single();
    if(e)throw e;
@@ -53,5 +57,5 @@ Deno.serve(async(req:Request)=>{
    return reply({orders:o.data||[],notifications:n.data||[],table_number:guest.dining_tables.table_number});
   }
   return reply({error:"Unknown action"},400);
- }catch(error){console.error("guest-api",error);return reply({error:error instanceof Error?error.message:"Unexpected server error"},400);}
+ }catch(error){console.error("guest-api",error);return reply({error:"The request could not be completed. Please try again."},500);}
 });
