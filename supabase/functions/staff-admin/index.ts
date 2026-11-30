@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
       const password = String(body.password || "");
       const role = String(body.role || "");
       const language = ["fr", "en", "ar"].includes(body.preferred_language) ? body.preferred_language : "fr";
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return reply({ error: "Enter a valid email address." }, 400);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "Enter a valid email address." }, 400);
       if (displayName.length < 2) return reply({ error: "Enter a staff display name." }, 400);
       if (password.length < 8 || password.length > 128) return reply({ error: "Password must contain between 8 and 128 characters." }, 400);
       if (!["waiter", "kitchen", "admin"].includes(role)) return reply({ error: "Invalid staff role." }, 400);
