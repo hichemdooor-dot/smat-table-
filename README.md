@@ -26,7 +26,7 @@ SMART TABLE intentionally focuses on dine-in ordering and pickup notification. I
 - Browse categories, search items, adjust quantities and submit an order.
 - Add an optional kitchen note.
 - See table orders and each dish's preparation/ready status.
-- Receive in-page alerts, vibration (where supported) and service-worker browser notifications while the guest page is active and permission is granted.
+- Receive in-page alerts and vibration (where supported).\n- Opt in to background Web Push notifications through the service worker; the private VAPID key is generated server-side and stored in Supabase Vault.
 
 ### Waiter
 - Sign in with Supabase Auth.
@@ -70,7 +70,7 @@ Never place a Supabase service-role or secret key in Vite environment variables 
 ## Database and Edge Function
 - The Phase 2 transactional order workflow and indexes are recorded under `supabase/migrations`.
 - The guest API source is `supabase/functions/guest-api/index.ts`.
-- The owner/admin staff API source is `supabase/functions/staff-admin/index.ts`.
+- The owner/admin staff API source is `supabase/functions/staff-admin/index.ts`.\n- The background push sender is `supabase/functions/push-dispatch/index.ts`; Postgres dispatches notification inserts through pg_net.
 - The `guest-api` Edge Function is deployed to the SMART TABLE Supabase project.
 - Guest sessions are random tokens; only SHA-256 hashes are stored in the database.
 - Guest menu/order/state access goes through the Edge Function; guest tables are not exposed directly to anonymous clients.
@@ -78,7 +78,7 @@ Never place a Supabase service-role or secret key in Vite environment variables 
 The Phase 3 shared-table notification trigger and migration are in `supabase/migrations`. The live database has the corresponding migration applied.
 
 ## Not yet production-complete
-- **Background Web Push:** the service worker can display a push event, but Web Push subscription registration, VAPID server keys and an automatic server-side push dispatcher still need to be configured. Current customer alerts use active-page polling and browser notifications while the customer page is open.
+- **Push opt-in:** customers must tap the notification control and allow notifications. Background delivery depends on browser/device support and network availability; the order page also polls for live updates while open.
 - **Staff provisioning:** create new staff Auth users and profiles through a trusted owner/admin process. Do not let a public client self-assign a role.
 - **Operational controls:** category editing/deletion, table deactivation, ticket recall/history, kitchen routing/printers, menu images/modifiers and optional payment/POS integrations are not in this release.
 - **Validation:** complete an end-to-end live test with real table QR codes, staff accounts, menu records, multiple customer phones, and a full new → preparing → ready → collected cycle before using it for service.
