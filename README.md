@@ -55,7 +55,7 @@ Never connect this app to the forklift-management Supabase project.
 Never place a Supabase service-role or secret key in Vite environment variables or client-side code.
 
 ## Local development
-1. Use Node.js 22.
+1. Use Node.js 22.12 or newer.
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local`.
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the project's publishable key).
