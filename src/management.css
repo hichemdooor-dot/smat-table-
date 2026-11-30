@@ -26,3 +26,13 @@
   .qr-print-table{font-size:25pt;line-height:1.2;font-weight:900;color:#218568;margin-top:12mm}
   .qr-print-footer{margin-top:18mm;font-size:8pt;letter-spacing:1.5px;font-weight:800;color:#7b8797}
 }
+
+/* Menu dish photo management */
+.manage-item-main{display:flex;align-items:center;gap:12px;min-width:0}
+.manage-dish-thumb,.manage-dish-placeholder{width:64px;height:64px;flex:0 0 64px;border-radius:11px;object-fit:cover;background:#f0f3f7}
+.manage-dish-placeholder{display:grid;place-items:center;color:#8995a5}
+.dish-photo-field input[type=file]{padding:9px;background:#f8fafc}
+.dish-photo-field small{font-size:11px;color:#7c8798;font-weight:500}
+.dish-photo-action{position:relative;overflow:hidden;cursor:pointer}
+.dish-photo-action input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media(max-width:700px){.manage-item{align-items:flex-start;flex-direction:column;gap:12px}.manage-item-main{width:100%}.manage-item-actions{width:100%;flex-wrap:wrap}}
