@@ -1,0 +1,57 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization,x-client-info,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS","Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"};
+const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:cors});
+function admin(){
+ const url=Deno.env.get("SUPABASE_URL");
+ let key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
+ if(!key){try{const keys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}");key=keys.default||Object.values(keys)[0]||"";}catch{}}
+ if(!url||!key)throw new Error("Server configuration is incomplete");
+ return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+}
+function newToken(){const b=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...b)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");}
+async function hash(s:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function sessionFor(db:any,token:string){
+ if(!token||token.length<32||token.length>128)return null;
+ const {data,error}=await db.from("guest_sessions").select("id,restaurant_id,table_id,language,expires_at,is_active,dining_tables(table_number),restaurants(name,default_language,is_active)").eq("session_token_hash",await hash(token)).eq("is_active",true).gt("expires_at",new Date().toISOString()).single();
+ return error||!data||!data.restaurants?.is_active?null:data;
+}
+Deno.serve(async(req:Request)=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+ if(req.method!=="POST")return reply({error:"Method not allowed"},405);
+ try{
+  const raw=await req.text();if(raw.length>32000)return reply({error:"Request too large"},413);
+  const body=JSON.parse(raw||"{}"),db=admin();
+  if(body.action==="start"){
+   const qr=String(body.qr_token||"");
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(qr))return reply({error:"Invalid table QR code"},400);
+   const {data:table,error}=await db.from("dining_tables").select("id,restaurant_id,table_number,is_active,restaurants(name,default_language,is_active)").eq("qr_token",qr).single();
+   if(error||!table||!table.is_active||!table.restaurants?.is_active)return reply({error:"This table is not available"},404);
+   const token=newToken(),language=["fr","en","ar"].includes(body.language)?body.language:(table.restaurants.default_language||"fr");
+   const {data:s,error:e}=await db.from("guest_sessions").insert({restaurant_id:table.restaurant_id,table_id:table.id,session_token_hash:await hash(token),language,expires_at:new Date(Date.now()+12*60*60*1000).toISOString()}).select("id,expires_at").single();
+   if(e)throw e;
+   return reply({token,session_id:s.id,expires_at:s.expires_at,restaurant:table.restaurants.name,table_number:table.table_number,language});
+  }
+  const guest=await sessionFor(db,String(body.token||""));
+  if(!guest)return reply({error:"Your table session expired. Scan the QR code again."},401);
+  if(body.action==="menu"){
+   const [c,i]=await Promise.all([db.from("menu_categories").select("id,name_fr,name_en,name_ar,sort_order").eq("restaurant_id",guest.restaurant_id).eq("is_active",true).order("sort_order"),db.from("menu_items").select("id,category_id,name_fr,name_en,name_ar,description_fr,description_en,description_ar,price,currency").eq("restaurant_id",guest.restaurant_id).eq("is_available",true).order("sort_order").order("name_fr")]);
+   if(c.error)throw c.error;if(i.error)throw i.error;
+   return reply({categories:c.data||[],items:i.data||[],table_number:guest.dining_tables.table_number,restaurant:guest.restaurants.name});
+  }
+  if(body.action==="place_order"){
+   const items=Array.isArray(body.items)?body.items:[];
+   if(!items.length||items.length>40)return reply({error:"Choose between 1 and 40 menu items."},400);
+   const safe=items.map((x:any)=>({item_id:String(x.item_id||""),quantity:Number(x.quantity||1)}));
+   if(safe.some((x:any)=>!/^[0-9a-f-]{36}$/i.test(x.item_id)||!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>50))return reply({error:"Invalid item or quantity."},400);
+   const {data,error}=await db.rpc("create_guest_order",{p_restaurant_id:guest.restaurant_id,p_table_id:guest.table_id,p_guest_session_id:guest.id,p_items:safe,p_notes:String(body.notes||"").slice(0,500)||null}).single();
+   if(error)throw error;return reply({order_id:data.order_id,order_number:data.order_number});
+  }
+  if(body.action==="state"){
+   const [o,n]=await Promise.all([db.from("orders").select("id,order_number,status,created_at,ready_at,order_items(id,item_name_fr,item_name_en,item_name_ar,quantity,status,ready_at)").eq("guest_session_id",guest.id).order("created_at",{ascending:false}).limit(25),db.from("notifications").select("id,order_id,order_item_id,notification_type,title_fr,title_en,title_ar,body_fr,body_en,body_ar,created_at").eq("guest_session_id",guest.id).order("created_at",{ascending:false}).limit(30)]);
+   if(o.error)throw o.error;if(n.error)throw n.error;
+   return reply({orders:o.data||[],notifications:n.data||[],table_number:guest.dining_tables.table_number});
+  }
+  return reply({error:"Unknown action"},400);
+ }catch(error){console.error("guest-api",error);return reply({error:error instanceof Error?error.message:"Unexpected server error"},400);}
+});
