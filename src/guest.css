@@ -34,7 +34,7 @@
 .guest-add{background:linear-gradient(110deg,#e9efff,#f1eaff);border:1px solid #dce4ff;color:#3155c6;border-radius:10px}
 .guest-add:active{transform:scale(.97)}
 .guest-cart,.guest-live{background:#fff}
-.guest-submit{background:linear-gradient(110deg,#315eea,#7957e8);box-shadow:0 8px 18px #4967dc35;border-radius:11px}
+.guest-submit{background:linear-gradient(110deg,#16a34a,#15803d);box-shadow:0 8px 18px #16a34a35;border-radius:11px}.guest-submit:not(:disabled):hover{background:linear-gradient(110deg,#15803d,#166534)}
 .guest-submit:disabled{box-shadow:none}
 .guest-total strong{color:#315eea}
 .guest-order{border-color:#edf0f7}
