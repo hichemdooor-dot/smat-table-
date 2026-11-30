@@ -1,0 +1,3 @@
+-- SMART TABLE Phase 2: order RPCs, status audit and notification trigger.
+-- See commit source. Applied to the dedicated SMART TABLE project.
+-- Waiter and guest RPCs validate menu item availability and persist DB prices atomically.
