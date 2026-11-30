@@ -38,7 +38,7 @@ export default function Management({profile,lang,defaultTab='tables'}){
  const createItem=async e=>{e.preventDefault();setBusy(true);const payload={restaurant_id:profile.restaurant_id,category_id:item.category_id||null,name_fr:item.name_fr.trim(),name_en:item.name_en.trim()||item.name_fr.trim(),name_ar:item.name_ar.trim()||item.name_fr.trim(),description_fr:item.description_fr||null,description_en:item.description_en||null,description_ar:item.description_ar||null,price:Number(item.price),currency:'DZD'};const {error}=await supabase.from('menu_items').insert(payload);if(error)setMessage(error.message);else{setItem({category_id:'',name_fr:'',name_en:'',name_ar:'',description_fr:'',description_en:'',description_ar:'',price:''});await load();setMessage(t.saved)}setBusy(false)}
  const toggle=async x=>{const {error}=await supabase.from('menu_items').update({is_available:!x.is_available}).eq('id',x.id);if(error)setMessage(error.message);else load()}
  const remove=async x=>{if(!confirm(t.delete+'?'))return;const {error}=await supabase.from('menu_items').delete().eq('id',x.id);if(error)setMessage(error.message);else load()}
- const url=x=>window.location.origin+'/?table='+x.qr_token
+ const url=x=>window.location.origin+import.meta.env.BASE_URL+'?table='+x.qr_token
  const copyLink=async x=>{await navigator.clipboard.writeText(url(x));setMessage(t.saved)}
  const labelCategory=x=>lang==='ar'?(x.name_ar||x.name_fr):lang==='en'?(x.name_en||x.name_fr):x.name_fr
  const labelItem=x=>lang==='ar'?(x.name_ar||x.name_fr):lang==='en'?(x.name_en||x.name_fr):x.name_fr
