@@ -43,7 +43,7 @@ export default function Guest({qrToken}){
  const add=x=>setCart(c=>{const found=c.find(z=>z.id===x.id);return found?c.map(z=>z.id===x.id?{...z,quantity:z.quantity+1}:z):[...c,{...x,quantity:1}]})
  const total=cart.reduce((s,x)=>s+Number(x.price)*x.quantity,0)
  const submit=async()=>{if(!cart.length||sending)return;setSending(true);setError('');try{const result=await call('place_order',{items:cart.map(x=>({item_id:x.id,quantity:x.quantity})),notes});setCart([]);setNotes('');setNotice(t.sent+' #'+result.order_number);await refresh(token);}catch(e){setError(e.message||t.error);}finally{setSending(false)}}
- const enableNotifications=async()=>{\n  setPopup({kind:'push'});
+ const enableNotifications=async()=>{
   if(!('Notification'in window)){setNotice(t.notifyUnsupported);return;}
   const permission=await Notification.requestPermission();
   if(permission!=='granted'){setNotice(t.permissionDenied);setPopup(null);return;}
