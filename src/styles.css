@@ -75,3 +75,21 @@ body{background:var(--st-bg);color:var(--st-ink)}
  .main-panel{padding:20px 14px}
 }
 @media(min-width:701px){.sidebar-close{display:none}}
+
+
+/* SMART TABLE photography layer */
+.auth-brand{max-width:460px;width:100%;padding:28px 20px 22px;border-radius:24px;background:#ffffffd9;box-shadow:0 18px 50px #243b6818;backdrop-filter:blur(12px)}
+.auth-food-visual{width:min(100%,360px);height:170px;margin:22px auto 0;border-radius:18px;background:linear-gradient(0deg,#17243b35,#17243b05),url("https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1000&h=520&fit=crop") center/cover;box-shadow:0 12px 28px #243b6825}
+.staff-visual-banner{position:relative;isolation:isolate;min-height:174px;display:flex;align-items:center;overflow:hidden;margin:8px 0 20px;padding:24px 28px;border-radius:20px;color:#fff;background:linear-gradient(90deg,#14284fe8 0%,#283f78b8 55%,#263d6640 100%),url("https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=1400&h=500&fit=crop") center 48%/cover;box-shadow:0 14px 32px #243b6820}
+.staff-visual-banner h2{margin:8px 0 5px;font-size:25px;letter-spacing:-.5px;color:#fff}
+.staff-visual-banner p{margin:0;color:#e0e9ff;font-size:13px}
+.staff-visual-banner .eyebrow{color:#c7d7ff}
+.staff-visual-banner.kitchen-visual{background:linear-gradient(90deg,#17243bed 0%,#30466fc2 55%,#263d6640 100%),url("https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=1400&h=500&fit=crop") center/cover}
+.menu-option{display:flex;align-items:center;gap:11px}
+.menu-option img{width:58px;height:52px;flex:0 0 58px;object-fit:cover;border-radius:10px;background:#edf1f7}
+.menu-option span{flex:1;min-width:0}
+.manage-visual-banner{position:relative;isolation:isolate;min-height:138px;display:flex;align-items:flex-end;overflow:hidden;margin:0 0 22px;padding:22px 25px;border-radius:18px;color:#fff;background:linear-gradient(90deg,#172b50e8,#344b85a6 60%,#344b8530),url("https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&h=440&fit=crop") center/cover;box-shadow:0 12px 28px #243b681c}
+.manage-visual-banner span{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#dbe5ff}
+.manage-visual-banner h2{margin:7px 0 0;color:#fff;font-size:22px}
+@media(max-width:700px){.staff-visual-banner{min-height:150px;margin:6px 0 16px;padding:20px;border-radius:16px}.staff-visual-banner h2{font-size:21px}.manage-visual-banner{min-height:118px;padding:18px;margin-bottom:16px}.manage-visual-banner h2{font-size:19px}.auth-food-visual{height:145px}}
+@media(prefers-reduced-motion:no-preference){.guest-food-photo,.menu-option img{transition:transform .25s ease,filter .25s ease}.guest-item:hover .guest-food-photo{transform:scale(1.035);filter:saturate(1.08)}.menu-option:hover img{transform:scale(1.04)}}
