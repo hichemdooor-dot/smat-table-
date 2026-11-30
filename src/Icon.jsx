@@ -25,6 +25,7 @@ const paths = {
   printer:['M6 9V3h12v6','M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2','M6 14h12v7H6z'],
   qr:['M3 3h7v7H3z','M14 3h7v7h-7z','M3 14h7v7H3z','M14 14h3v3h-3z','M20 14v2','M17 20h4v1'],
   image:['M3 3h18v18H3z','m3 16 5-5 4 4 3-3 6 6','M8.5 8.5h.01'],
+  smartphone:['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z','M11 18h2'],
 }
 export default function Icon({name,size=18,strokeWidth=1.9,className='',...props}){
  const d=paths[name]||paths.dashboard
