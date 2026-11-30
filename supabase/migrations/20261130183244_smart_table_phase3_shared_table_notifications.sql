@@ -88,6 +88,7 @@ begin
       );
     end loop;
   end if;
+
   return new;
 end;
 $$;
