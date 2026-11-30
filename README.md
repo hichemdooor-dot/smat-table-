@@ -1,36 +1,89 @@
 # SMART TABLE
 
-Restaurant table ordering and kitchen-ready notification web app.
+A multilingual, table-based restaurant ordering and kitchen workflow web app.
 
-## Stack
-- React + Vite
-- Supabase Auth, Postgres and Realtime
+## Product design references
+The workflow borrows proven patterns from Toast QR ordering, Lightspeed Kitchen Display and Square KDS:
+- A unique QR code for each dining table.
+- A concise, mobile-first guest menu and order basket.
+- Kitchen tickets with individual item status progression.
+- Clear ready / collected states and a live order queue.
+
+SMART TABLE intentionally focuses on dine-in ordering and pickup notification. It is not a payment terminal, table reservation system or delivery marketplace.
+
+## Current stack
+- React 19 + Vite 6
+- Supabase Auth, Postgres, RLS, Edge Functions and Realtime
 - Cloudflare Pages deployment target
+- PWA manifest + service worker shell
+- QR generation with qrcode.react
 
-## Current foundation
-- Staff sign-in through Supabase Auth
-- Staff profile and role loading (owner/admin/waiter/kitchen)
-- Restaurant-scoped order list
-- Realtime refresh for orders and order items
-- French, English and Arabic interface shell (Arabic RTL)
-- Responsive layout for tablet and mobile
+## Implemented workflows
 
-## Local setup
-1. Install Node.js 20 or newer.
+### Guest
+- Scan a table QR code and open the correct table menu.
+- French, English and Arabic with right-to-left layout for Arabic.
+- Browse categories, search items, adjust quantities and submit an order.
+- Add an optional kitchen note.
+- See table orders and each dish's preparation/ready status.
+- Receive in-page alerts, vibration (where supported) and browser notifications while the guest page is active and permission is granted.
+
+### Waiter
+- Sign in with Supabase Auth.
+- Select an active table, add available menu items and quantities.
+- Submit orders through a database RPC that reads prices from the database and creates the ticket + items atomically.
+- See live order status and mark ready items as collected.
+
+### Kitchen
+- Separate kitchen role view.
+- Live ticket queue, item-level status and elapsed order age.
+- Filter by all, new, preparing and ready.
+- Move individual items from new to preparing to ready.
+
+### Owner / admin
+- Manage active dining tables and capacities.
+- Generate and print table-specific QR codes.
+- Add menu categories and multilingual menu items with DZD prices.
+- Toggle item availability.
+
+## Supabase project
+This repository is intended for the separate SMART TABLE Supabase project:
+- Project ref: `shdupwsntbqgkbrwxrpu`
+- Region: `eu-west-1`
+
+Never connect this app to the forklift-management Supabase project.
+Never place a Supabase service-role or secret key in Vite environment variables or client-side code.
+
+## Local development
+1. Use Node.js 22.
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local`.
-4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` using the SMART TABLE Supabase project's URL and publishable key.
+4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the project's publishable key).
 5. Run `npm run dev`.
 
 ## Cloudflare Pages
+- Framework preset: Vite
 - Build command: `npm run build`
 - Build output directory: `dist`
-- Add the two Vite environment variables in the Pages project settings.
+- Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Pages environment settings.
 
-Never put a Supabase service-role key in frontend environment variables.
+## Database and Edge Function
+- The Phase 2 transactional order workflow and indexes are recorded under `supabase/migrations`.
+- The guest API source is `supabase/functions/guest-api/index.ts`.
+- The `guest-api` Edge Function is deployed to the SMART TABLE Supabase project.
+- Guest sessions are random tokens; only SHA-256 hashes are stored in the database.
+- Guest menu/order/state access goes through the Edge Function; guest tables are not exposed directly to anonymous clients.
 
-## Supabase
-This app is designed for the separate `smart-table` project. Do not connect it to the forklift-management database.
+The Phase 3 shared-table notification trigger and migration are in `supabase/migrations`. The live database has the corresponding migration applied.
 
-## Not yet implemented
-Customer QR session issuance, customer order placement, secure guest-facing Edge Functions, Web Push subscription delivery, menu/table management screens and complete kitchen item-status actions are subsequent phases. The current dashboard is the staff-authenticated foundation, not a finished production release.
+## Not yet production-complete
+- **Background Web Push:** the service worker can display a push event, but Web Push subscription registration, VAPID server keys and an automatic server-side push dispatcher still need to be configured. Current customer alerts use active-page polling and browser notifications while the customer page is open.
+- **Staff provisioning:** create new staff Auth users and profiles through a trusted owner/admin process. Do not let a public client self-assign a role.
+- **Operational controls:** category editing/deletion, table deactivation, ticket recall/history, kitchen routing/printers, menu images/modifiers and optional payment/POS integrations are not in this release.
+- **Validation:** complete an end-to-end live test with real table QR codes, staff accounts, menu records, multiple customer phones, and a full new → preparing → ready → collected cycle before using it for service.
+
+## Security notes
+- Publishable key only in the browser.
+- Guest API uses server-side service credentials.
+- Guest QR sessions expire after 12 hours and have a per-table start rate limit.
+- RLS is enabled across the public application tables.
