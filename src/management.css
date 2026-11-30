@@ -18,12 +18,11 @@
   .qr-card:last-child{break-after:auto;page-break-after:auto}
   .qr-card:after{display:none!important}
   .qr-meta,.qr-paper,.qr-actions,.qr-url{display:none!important}
-  .qr-print-poster{display:flex!important;width:100%;height:100%;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px solid #e8edf3;border-radius:8mm;padding:9mm;background:linear-gradient(160deg,#f8fbff 0%,#fff 48%,#f2f7f5 100%)!important;position:relative}
-  .qr-print-brand{font-size:13pt;font-weight:900;letter-spacing:3px;color:#1c3b65;border-bottom:1px solid #dce5ee;padding:0 0 5mm;width:100%}
-  .qr-print-art{color:#2f8b70;width:70mm;max-width:70mm;margin:5mm auto 2mm}
-  .qr-print-heading{font-size:20pt;font-weight:800;color:#1c3150;margin-top:2mm}
-  .qr-print-table{font-size:30pt;line-height:1.2;font-weight:900;color:#1d815f;margin:3mm 0 5mm}
-  .qr-print-code{background:#fff;border:1px solid #e4eaf0;border-radius:5mm;padding:5mm;line-height:0}
-  .qr-print-code svg{width:61mm!important;height:61mm!important;display:block}
-  .qr-print-footer{margin-top:7mm;font-size:8pt;letter-spacing:2px;font-weight:800;color:#7b8797}
+  .qr-print-poster{display:flex!important;width:100%;height:100%;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1.5px solid #e5ebf0;border-radius:6mm;padding:12mm;background:#fff!important;position:relative}
+  .qr-print-brand{font-size:17pt;font-weight:900;letter-spacing:2px;color:#1c3b65;margin-bottom:18mm}
+  .qr-print-heading{max-width:112mm;font-size:25pt;line-height:1.25;font-weight:800;color:#1c3150;margin:0 0 15mm;text-transform:uppercase}
+  .qr-print-code{background:#fff;border:1px solid #e4eaf0;border-radius:4mm;padding:5mm;line-height:0}
+  .qr-print-code svg{width:76mm!important;height:76mm!important;display:block}
+  .qr-print-table{font-size:25pt;line-height:1.2;font-weight:900;color:#218568;margin-top:12mm}
+  .qr-print-footer{margin-top:18mm;font-size:8pt;letter-spacing:1.5px;font-weight:800;color:#7b8797}
 }
