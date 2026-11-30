@@ -14,10 +14,10 @@ self.addEventListener('fetch', event => {
   event.respondWith(fetch(request).then(response => {
     if (response.ok && (request.mode === 'navigate' || url.pathname.startsWith('/assets/'))) {
       const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
     }
     return response;
-  }).catch(() => caches.match(request).then(cached => cached || caches.match('/'))));
+  }).catch(() => request.mode === 'navigate' ? caches.match('/') : caches.match(request)));
 });
 self.addEventListener('push', event => {
   let data = {};
