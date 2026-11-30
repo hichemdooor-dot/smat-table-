@@ -3,13 +3,18 @@
   "short_name": "SMART TABLE",
   "description": "Restaurant ordering and kitchen workflow",
   "lang": "fr",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f5f6f8",
   "theme_color": "#203d6b",
   "icons": [
-    { "src": "/icons/smart-table.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "./icons/smart-table.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
