@@ -93,3 +93,11 @@ body{background:var(--st-bg);color:var(--st-ink)}
 .manage-visual-banner h2{margin:7px 0 0;color:#fff;font-size:22px}
 @media(max-width:700px){.staff-visual-banner{min-height:150px;margin:6px 0 16px;padding:20px;border-radius:16px}.staff-visual-banner h2{font-size:21px}.manage-visual-banner{min-height:118px;padding:18px;margin-bottom:16px}.manage-visual-banner h2{font-size:19px}.auth-food-visual{height:145px}}
 @media(prefers-reduced-motion:no-preference){.guest-food-photo,.menu-option img{transition:transform .25s ease,filter .25s ease}.guest-item:hover .guest-food-photo{transform:scale(1.035);filter:saturate(1.08)}.menu-option:hover img{transform:scale(1.04)}}
+
+/* Consistent inline SVG icon system */
+.st-icon{display:inline-block;flex:0 0 auto;vertical-align:middle}
+.nav-item{display:flex;align-items:center;gap:12px}
+.nav-item .st-icon{width:19px;height:19px;opacity:.96}
+.logout,.primary,.secondary,.delete-item,.tiny-action,.guest-add,.guest-notify,.guest-modal-close,.guest-qty button,.manage-item-actions button,.qr-actions button,.staff-controls button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.sidebar-close{display:grid;place-items:center}
+.empty-icon .st-icon{display:block}
