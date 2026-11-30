@@ -12,7 +12,7 @@ The workflow borrows proven patterns from Toast QR ordering, Lightspeed Kitchen 
 SMART TABLE intentionally focuses on dine-in ordering and pickup notification. It is not a payment terminal, table reservation system or delivery marketplace.
 
 ## Current stack
-- React 19 + Vite 6
+- React 19.3 + Vite 8
 - Supabase Auth, Postgres, RLS, Edge Functions and Realtime
 - Cloudflare Pages deployment target
 - PWA manifest + service worker shell
@@ -26,7 +26,7 @@ SMART TABLE intentionally focuses on dine-in ordering and pickup notification. I
 - Browse categories, search items, adjust quantities and submit an order.
 - Add an optional kitchen note.
 - See table orders and each dish's preparation/ready status.
-- Receive in-page alerts, vibration (where supported) and browser notifications while the guest page is active and permission is granted.
+- Receive in-page alerts, vibration (where supported) and service-worker browser notifications while the guest page is active and permission is granted.
 
 ### Waiter
 - Sign in with Supabase Auth.
