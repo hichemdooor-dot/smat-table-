@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
         if (name.length < 2) return reply({ error: "Display name must contain at least two characters." }, 400);
         changes.display_name = name;
       }
-      if (typeof body.role === "string") {
+      if (typeof body.preferred_language === "string") {\n        if (!["fr", "en", "ar"].includes(body.preferred_language)) return reply({ error: "Invalid language." }, 400);\n        changes.preferred_language = body.preferred_language;\n      }\n      if (typeof body.role === "string") {
         if (!["waiter", "kitchen", "admin"].includes(body.role)) return reply({ error: "Invalid role." }, 400);
         if (body.role === "admin" && requester.role !== "owner") return reply({ error: "Only the owner can assign admin access." }, 403);
         changes.role = body.role;
