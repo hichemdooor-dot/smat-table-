@@ -1,104 +1,44 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './supabase'
 
-const copy = {
-  fr: { signIn:'Connexion équipe', email:'Adresse e-mail', password:'Mot de passe', login:'Se connecter', logout:'Déconnexion', dashboard:'Tableau de bord', kitchen:'Cuisine', waiter:'Serveur', tables:'Tables', orders:'Commandes', refresh:'Actualiser', noOrders:'Aucune commande pour le moment', setup:'Configuration nécessaire', setupText:'Ajoutez les variables Supabase dans les paramètres Cloudflare Pages ou dans votre fichier .env local.', role:'Espace', status:'Statut', table:'Table', items:'Articles', new:'Nouvelle', preparing:'En préparation', ready:'Prête', collected:'Récupérée', error:'Une erreur est survenue.' },
-  en: { signIn:'Staff sign in', email:'Email address', password:'Password', login:'Sign in', logout:'Sign out', dashboard:'Dashboard', kitchen:'Kitchen', waiter:'Waiter', tables:'Tables', orders:'Orders', refresh:'Refresh', noOrders:'No orders yet', setup:'Setup required', setupText:'Add your Supabase variables in Cloudflare Pages settings or your local .env file.', role:'Workspace', status:'Status', table:'Table', items:'Items', new:'New', preparing:'Preparing', ready:'Ready', collected:'Collected', error:'Something went wrong.' },
-  ar: { signIn:'دخول الموظفين', email:'البريد الإلكتروني', password:'كلمة المرور', login:'دخول', logout:'تسجيل الخروج', dashboard:'لوحة التحكم', kitchen:'المطبخ', waiter:'النادل', tables:'الطاولات', orders:'الطلبات', refresh:'تحديث', noOrders:'لا توجد طلبات حالياً', setup:'الإعداد مطلوب', setupText:'أضف إعدادات Supabase في Cloudflare Pages أو ملف .env المحلي.', role:'المساحة', status:'الحالة', table:'الطاولة', items:'العناصر', new:'جديد', preparing:'قيد التحضير', ready:'جاهز', collected:'تم الاستلام', error:'حدث خطأ.' }
+const words = {
+  fr:{ signIn:'Connexion équipe',email:'Adresse e-mail',password:'Mot de passe',login:'Se connecter',logout:'Déconnexion',dashboard:'Tableau de bord',kitchen:'Cuisine',waiter:'Serveur',orders:'Commandes',refresh:'Actualiser',noOrders:'Aucune commande pour le moment',setup:'Configuration nécessaire',setupText:'Ajoutez les variables Supabase dans les paramètres Cloudflare Pages ou dans votre fichier .env local.',table:'Table',newOrder:'Nouvelle commande',selectTable:'Choisir une table',menu:'Carte',quantity:'Qté',add:'Ajouter',send:'Envoyer en cuisine',cart:'Commande en cours',emptyCart:'Ajoutez des articles à la commande.',preparing:'Commencer',markReady:'Marquer prêt',ready:'Prêt',collected:'Récupéré',new:'Nouveau',partial:'Partiellement prêt',total:'Total',loading:'Chargement…',saveError:'Impossible d’enregistrer.',emptyTables:'Aucune table configurée.',emptyMenu:'Aucun article disponible dans la carte.',created:'Commande envoyée en cuisine.',status:'Statut',items:'Articles',allReady:'Tous les articles sont prêts',profileError:'Profil employé introuvable ou désactivé.'},
+  en:{ signIn:'Staff sign in',email:'Email address',password:'Password',login:'Sign in',logout:'Sign out',dashboard:'Dashboard',kitchen:'Kitchen',waiter:'Waiter',orders:'Orders',refresh:'Refresh',noOrders:'No orders yet',setup:'Setup required',setupText:'Add your Supabase variables in Cloudflare Pages settings or your local .env file.',table:'Table',newOrder:'New order',selectTable:'Select a table',menu:'Menu',quantity:'Qty',add:'Add',send:'Send to kitchen',cart:'Current order',emptyCart:'Add items to this order.',preparing:'Start preparing',markReady:'Mark ready',ready:'Ready',collected:'Collected',new:'New',partial:'Partially ready',total:'Total',loading:'Loading…',saveError:'Could not save.',emptyTables:'No tables configured.',emptyMenu:'No available menu items.',created:'Order sent to kitchen.',status:'Status',items:'Items',allReady:'All items are ready',profileError:'Staff profile not found or inactive.'},
+  ar:{ signIn:'دخول الموظفين',email:'البريد الإلكتروني',password:'كلمة المرور',login:'دخول',logout:'تسجيل الخروج',dashboard:'لوحة التحكم',kitchen:'المطبخ',waiter:'النادل',orders:'الطلبات',refresh:'تحديث',noOrders:'لا توجد طلبات حالياً',setup:'الإعداد مطلوب',setupText:'أضف إعدادات Supabase في Cloudflare Pages أو ملف .env المحلي.',table:'الطاولة',newOrder:'طلب جديد',selectTable:'اختر طاولة',menu:'القائمة',quantity:'الكمية',add:'إضافة',send:'إرسال إلى المطبخ',cart:'الطلب الحالي',emptyCart:'أضف عناصر إلى الطلب.',preparing:'بدء التحضير',markReady:'تحديد كجاهز',ready:'جاهز',collected:'تم الاستلام',new:'جديد',partial:'جاهز جزئياً',total:'المجموع',loading:'جار التحميل…',saveError:'تعذر الحفظ.',emptyTables:'لا توجد طاولات.',emptyMenu:'لا توجد أطباق متاحة.',created:'تم إرسال الطلب إلى المطبخ.',status:'الحالة',items:'العناصر',allReady:'جميع العناصر جاهزة',profileError:'حساب الموظف غير موجود أو غير نشط.'}
 }
+const statusText=(s,t)=>({new:t.new,preparing:t.preparing,partially_ready:t.partial,ready:t.ready,collected:t.collected,cancelled:'Cancelled'}[s]||s)
+const itemName=(item,lang)=>lang==='ar'?(item.item_name_ar||item.item_name_fr):lang==='en'?(item.item_name_en||item.item_name_fr):item.item_name_fr
+const menuName=(item,lang)=>lang==='ar'?(item.name_ar||item.name_fr):lang==='en'?(item.name_en||item.name_fr):item.name_fr
 
-function App() {
-  const [lang, setLang] = useState(localStorage.getItem('st-lang') || 'fr')
-  const [session, setSession] = useState(null)
-  const [profile, setProfile] = useState(null)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [orders, setOrders] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState('')
-  const t = copy[lang]
-  const dir = lang === 'ar' ? 'rtl' : 'ltr'
+export default function App(){
+ const [lang,setLang]=useState(localStorage.getItem('st-lang')||'fr')
+ const [session,setSession]=useState(null),[profile,setProfile]=useState(null)
+ const [email,setEmail]=useState(''),[password,setPassword]=useState('')
+ const [orders,setOrders]=useState([]),[tables,setTables]=useState([]),[menu,setMenu]=useState([])
+ const [tableId,setTableId]=useState(''),[cart,setCart]=useState([])
+ const [loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState('')
+ const t=words[lang],dir=lang==='ar'?'rtl':'ltr'
+ const money=(v)=>new Intl.NumberFormat(lang==='fr'?'fr-FR':lang==='ar'?'ar-DZ':'en-GB',{style:'currency',currency:'DZD',maximumFractionDigits:0}).format(Number(v||0))
+ const changeLang=v=>{setLang(v);localStorage.setItem('st-lang',v)}
 
-  useEffect(() => {
-    if (!supabase) return
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
-    return () => listener.subscription.unsubscribe()
-  }, [])
-
-  useEffect(() => {
-    if (!session || !supabase) { setProfile(null); return }
-    let active = true
-    supabase.from('profiles').select('display_name,role,restaurant_id,preferred_language,is_active').eq('id', session.user.id).single()
-      .then(({ data, error }) => {
-        if (!active) return
-        if (error) setMessage(error.message)
-        else if (!data?.is_active) setMessage('Compte désactivé.')
-        else { setProfile(data); if (data.preferred_language) setLang(data.preferred_language) }
-      })
-    return () => { active = false }
-  }, [session])
-
-  const loadOrders = async () => {
-    if (!supabase || !profile) return
-    setLoading(true); setMessage('')
-    const { data, error } = await supabase.from('orders')
-      .select('id,order_number,status,created_at,table_id,dining_tables(table_number),order_items(id,item_name_fr,item_name_en,item_name_ar,quantity,status)')
-      .eq('restaurant_id', profile.restaurant_id)
-      .order('created_at', { ascending: false }).limit(80)
-    if (error) setMessage(error.message)
-    else setOrders(data || [])
-    setLoading(false)
-  }
-
-  useEffect(() => {
-    if (!profile) return
-    loadOrders()
-    const channel = supabase.channel('smart-table-orders')
-      .on('postgres_changes', { event:'*', schema:'public', table:'orders', filter:`restaurant_id=eq.${profile.restaurant_id}` }, loadOrders)
-      .on('postgres_changes', { event:'*', schema:'public', table:'order_items' }, loadOrders)
-      .subscribe()
-    return () => { supabase.removeChannel(channel) }
-  }, [profile])
-
-  const signIn = async (event) => {
-    event.preventDefault(); setMessage('')
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) setMessage(error.message)
-  }
-  const signOut = async () => { await supabase.auth.signOut(); setOrders([]); setProfile(null) }
-  const statusLabel = (status) => ({NEW:t.new, PREPARING:t.preparing, PARTIALLY_READY:'Partiellement prête', READY:t.ready, COLLECTED:t.collected, CANCELLED:'Annulée'}[status] || status)
-
-  const counts = useMemo(() => ({
-    active: orders.filter(o => !['COLLECTED','CANCELLED'].includes(o.status)).length,
-    ready: orders.filter(o => o.status === 'READY').length,
-    new: orders.filter(o => o.status === 'NEW').length
-  }), [orders])
-
-  if (!isSupabaseConfigured) return <main className="setup" dir={dir}>
-    <header className="brand"><span className="brand-mark">ST</span><div><b>SMART TABLE</b><small>Restaurant workflow</small></div><select value={lang} onChange={e => {setLang(e.target.value);localStorage.setItem('st-lang',e.target.value)}}><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select></header>
-    <section className="setup-card"><div className="eyebrow">SMART TABLE · V0.1</div><h1>{t.setup}</h1><p>{t.setupText}</p><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_ANON_KEY</code><p className="muted">Supabase project: shdupwsntbqgkbrwxrpu</p></section>
-  </main>
-
-  if (!session) return <main className="auth-shell" dir={dir}>
-    <div className="auth-brand"><span className="brand-mark">ST</span><h1>SMART TABLE</h1><p>Restaurant order management</p></div>
-    <form className="auth-card" onSubmit={signIn}><div className="eyebrow">{t.signIn}</div><label>{t.email}<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} /></label><label>{t.password}<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} /></label><button className="primary" type="submit">{t.login}</button>{message && <p className="error">{message}</p>}<select className="language" value={lang} onChange={e=>{setLang(e.target.value);localStorage.setItem('st-lang',e.target.value)}}><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></form>
-  </main>
-
-  if (!profile) return <main className="auth-shell"><div className="auth-card"><p>{message || 'Chargement du profil…'}</p><button className="secondary" onClick={signOut}>{t.logout}</button></div></main>
-
-  const isKitchen = profile.role === 'kitchen'
-  return <main className="app-shell" dir={dir}>
-    <aside className="sidebar"><div className="brand"><span className="brand-mark">ST</span><div><b>SMART TABLE</b><small>Restaurant workflow</small></div></div><div className="nav-label">{t.role}</div><div className="nav-item active">▦　{isKitchen ? t.kitchen : profile.role === 'waiter' ? t.waiter : t.dashboard}</div><div className="sidebar-bottom"><div className="user-chip"><span className="avatar">{(profile.display_name || 'S').slice(0,1).toUpperCase()}</span><div><b>{profile.display_name || session.user.email}</b><small>{profile.role}</small></div></div><button className="logout" onClick={signOut}>{t.logout}</button></div></aside>
-    <section className="main-panel"><header className="topbar"><div><div className="eyebrow">{profile.role.toUpperCase()}</div><h1>{isKitchen ? t.kitchen : t.dashboard}</h1></div><div className="top-actions"><select value={lang} onChange={e=>{setLang(e.target.value);localStorage.setItem('st-lang',e.target.value)}}><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select><button className="secondary" onClick={loadOrders}>{loading ? '…' : '↻ '+t.refresh}</button></div></header>
-      <div className="stats"><article className="stat-card"><span>{t.orders}</span><strong>{orders.length}</strong><small>Total récent</small></article><article className="stat-card"><span>En cours</span><strong>{counts.active}</strong><small>Commandes actives</small></article><article className="stat-card"><span>{t.ready}</span><strong>{counts.ready}</strong><small>À récupérer</small></article><article className="stat-card"><span>{t.new}</span><strong>{counts.new}</strong><small>À traiter</small></article></div>
-      <section className="orders-panel"><div className="panel-heading"><div><h2>{t.orders}</h2><p>Suivi en temps réel</p></div><span className="live"><i/> LIVE</span></div>
-        {message && <p className="error">{message}</p>}
-        {orders.length === 0 ? <div className="empty"><div className="empty-icon">▤</div><b>{t.noOrders}</b><p>Les commandes apparaîtront ici dès leur création.</p></div> : <div className="order-list">{orders.map(order=><article className="order-card" key={order.id}><div className="order-top"><div><span className="order-number">#{order.order_number}</span><span className="table-tag">{t.table} {order.dining_tables?.table_number ?? '—'}</span></div><span className={'status status-'+order.status?.toLowerCase()}>{statusLabel(order.status)}</span></div><div className="order-items">{(order.order_items || []).map(item=><div className="order-line" key={item.id}><span>{item.quantity} × {lang==='ar' ? item.item_name_ar : lang==='en' ? item.item_name_en : item.item_name_fr}</span><span className={'mini-status '+(item.status==='READY'?'is-ready':'')}>{statusLabel(item.status)}</span></div>)}</div><small className="order-time">{new Date(order.created_at).toLocaleString(lang==='fr'?'fr-FR':lang==='ar'?'ar-DZ':'en-GB')}</small></article>)}</div>}
-      </section>
-      <footer>SMART TABLE · Phase 1 · {profile.restaurant_id}</footer>
-    </section>
-  </main>
+ useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const {data:l}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>l.subscription.unsubscribe()},[])
+ useEffect(()=>{if(!session||!supabase){setProfile(null);return}let active=true;supabase.from('profiles').select('user_id,display_name,role,restaurant_id,preferred_language,is_active').eq('user_id',session.user.id).single().then(({data,error})=>{if(!active)return;if(error||!data?.is_active)setMessage(t.profileError);else{setProfile(data);if(data.preferred_language)changeLang(data.preferred_language)}});return()=>{active=false}},[session])
+ const loadOrders=useCallback(async()=>{if(!profile)return;setLoading(true);const {data,error}=await supabase.from('orders').select('id,order_number,status,created_at,table_id,dining_tables(table_number),order_items(id,item_name_fr,item_name_en,item_name_ar,quantity,status,unit_price)').eq('restaurant_id',profile.restaurant_id).not('status','in','(collected,cancelled)').order('created_at',{ascending:true}).limit(100);if(error)setMessage(error.message);else setOrders(data||[]);setLoading(false)},[profile])
+ const loadWaiterData=useCallback(async()=>{if(!profile)return;const [tr,mr]=await Promise.all([supabase.from('dining_tables').select('id,table_number').eq('restaurant_id',profile.restaurant_id).eq('is_active',true).order('table_number'),supabase.from('menu_items').select('id,category_id,name_fr,name_en,name_ar,price,currency,is_available').eq('restaurant_id',profile.restaurant_id).eq('is_available',true).order('name_fr')]);if(tr.error||mr.error)setMessage((tr.error||mr.error).message);setTables(tr.data||[]);setMenu(mr.data||[])},[profile])
+ useEffect(()=>{if(!profile)return;loadOrders();if(profile.role!=='kitchen')loadWaiterData();const ch=supabase.channel('smart-table-live-'+profile.restaurant_id).on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'restaurant_id=eq.'+profile.restaurant_id},loadOrders).on('postgres_changes',{event:'*',schema:'public',table:'order_items',filter:'restaurant_id=eq.'+profile.restaurant_id},loadOrders).subscribe();return()=>{supabase.removeChannel(ch)}},[profile,loadOrders,loadWaiterData])
+ const signIn=async e=>{e.preventDefault();setMessage('');const {error}=await supabase.auth.signInWithPassword({email,password});if(error)setMessage(error.message)}
+ const signOut=async()=>{await supabase.auth.signOut();setProfile(null);setOrders([])}
+ const addToCart=item=>setCart(old=>{const found=old.find(x=>x.id===item.id);return found?old.map(x=>x.id===item.id?{...x,quantity:x.quantity+1}:x):[...old,{...item,quantity:1}]})
+ const submitOrder=async()=>{if(!tableId||!cart.length||saving)return;setSaving(true);setMessage('');const {data:order,error}=await supabase.from('orders').insert({restaurant_id:profile.restaurant_id,table_id:tableId,created_by:session.user.id,status:'new'}).select('id').single();if(error){setMessage(error.message);setSaving(false);return}const rows=cart.map(x=>({restaurant_id:profile.restaurant_id,order_id:order.id,menu_item_id:x.id,item_name_fr:x.name_fr,item_name_en:x.name_en||x.name_fr,item_name_ar:x.name_ar||x.name_fr,quantity:x.quantity,unit_price:x.price,status:'new'}));const {error:itemError}=await supabase.from('order_items').insert(rows);if(itemError){setMessage(itemError.message+' — order created but items were not saved.');setSaving(false);return}setCart([]);setTableId('');setMessage(t.created);await loadOrders();setSaving(false)}
+ const setItemStatus=async(item,status)=>{setMessage('');const {error}=await supabase.from('order_items').update({status,...(status==='ready'?{ready_at:new Date().toISOString()}:{})}).eq('id',item.id);if(error){setMessage(error.message);return}const {data:all,error:readError}=await supabase.from('order_items').select('status').eq('order_id',item.order_id);if(readError){setMessage(readError.message);return}const ready=all.every(x=>x.status==='ready'||x.status==='collected');const any=all.some(x=>x.status==='ready'||x.status==='collected');const next=ready?'ready':any?'partially_ready':'preparing';await supabase.from('orders').update({status:next,...(ready?{ready_at:new Date().toISOString()}:{})}).eq('id',item.order_id);await loadOrders()}
+ const counts=useMemo(()=>({active:orders.length,ready:orders.filter(o=>o.status==='ready').length,new:orders.filter(o=>o.status==='new').length}),[orders])
+ if(!isSupabaseConfigured)return <main className="setup" dir={dir}><header className="brand"><span className="brand-mark">ST</span><div><b>SMART TABLE</b><small>Restaurant workflow</small></div><select value={lang} onChange={e=>changeLang(e.target.value)}><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select></header><section className="setup-card"><div className="eyebrow">SMART TABLE · PHASE 1</div><h1>{t.setup}</h1><p>{t.setupText}</p><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_ANON_KEY</code><p className="muted">Supabase project: shdupwsntbqgkbrwxrpu</p></section></main>
+ if(!session)return <main className="auth-shell" dir={dir}><div className="auth-brand"><span className="brand-mark">ST</span><h1>SMART TABLE</h1><p>Restaurant order management</p></div><form className="auth-card" onSubmit={signIn}><div className="eyebrow">{t.signIn}</div><label>{t.email}<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>{t.password}<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary" type="submit">{t.login}</button>{message&&<p className="error">{message}</p>}<select className="language" value={lang} onChange={e=>changeLang(e.target.value)}><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></form></main>
+ if(!profile)return <main className="auth-shell"><div className="auth-card"><p>{message||t.loading}</p><button className="secondary" onClick={signOut}>{t.logout}</button></div></main>
+ const kitchen=profile.role==='kitchen',waiter=profile.role==='waiter'
+ return <main className="app-shell" dir={dir}><aside className="sidebar"><div className="brand"><span className="brand-mark">ST</span><div><b>SMART TABLE</b><small>Restaurant workflow</small></div></div><div className="nav-label">{t.dashboard}</div><div className="nav-item active">▦　{kitchen?t.kitchen:waiter?t.waiter:t.dashboard}</div><div className="sidebar-bottom"><div className="user-chip"><span className="avatar">{(profile.display_name||'S').slice(0,1).toUpperCase()}</span><div><b>{profile.display_name||session.user.email}</b><small>{profile.role}</small></div></div><button className="logout" onClick={signOut}>{t.logout}</button></div></aside>
+ <section className="main-panel"><header className="topbar"><div><div className="eyebrow">{profile.role.toUpperCase()}</div><h1>{kitchen?t.kitchen:waiter?t.waiter:t.dashboard}</h1></div><div className="top-actions"><select value={lang} onChange={e=>changeLang(e.target.value)}><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select><button className="secondary" onClick={loadOrders}>{loading?'…':'↻ '+t.refresh}</button></div></header>
+ <div className="stats"><article className="stat-card"><span>{t.orders}</span><strong>{orders.length}</strong><small>{t.status}</small></article><article className="stat-card"><span>{t.preparing}</span><strong>{counts.active-counts.ready}</strong><small>{t.orders}</small></article><article className="stat-card"><span>{t.ready}</span><strong>{counts.ready}</strong><small>{t.orders}</small></article><article className="stat-card"><span>{t.new}</span><strong>{counts.new}</strong><small>{t.orders}</small></article></div>
+ {waiter&&<section className="orders-panel create-panel"><div className="panel-heading"><div><h2>{t.newOrder}</h2><p>{t.cart}</p></div></div><div className="order-builder"><label>{t.selectTable}<select value={tableId} onChange={e=>setTableId(e.target.value)}><option value="">{t.selectTable}</option>{tables.map(x=><option key={x.id} value={x.id}>{t.table} {x.table_number}</option>)}</select></label><div className="menu-picker"><b>{t.menu}</b>{menu.length?menu.map(x=><button type="button" className="menu-option" key={x.id} onClick={()=>addToCart(x)}><span>{menuName(x,lang)}<small>{money(x.price)}</small></span><strong>＋</strong></button>):<p className="muted">{t.emptyMenu}</p>}</div><div className="cart-box"><b>{t.cart}</b>{cart.length?cart.map(x=><div className="cart-line" key={x.id}><span>{menuName(x,lang)}</span><div><button onClick={()=>setCart(c=>c.map(z=>z.id===x.id?{...z,quantity:Math.max(1,z.quantity-1)}:z))}>−</button><b>{x.quantity}</b><button onClick={()=>addToCart(x)}>＋</button><button className="remove" onClick={()=>setCart(c=>c.filter(z=>z.id!==x.id))}>×</button></div></div>):<p className="muted">{t.emptyCart}</p>}<div className="cart-total"><b>{t.total}</b><strong>{money(cart.reduce((s,x)=>s+x.price*x.quantity,0))}</strong></div><button className="primary" disabled={!tableId||!cart.length||saving} onClick={submitOrder}>{saving?t.loading:t.send}</button></div></div>{tables.length===0&&<p className="muted">{t.emptyTables}</p>}</section>}
+ <section className="orders-panel"><div className="panel-heading"><div><h2>{t.orders}</h2><p>Live · Realtime</p></div><span className="live"><i/> LIVE</span></div>{message&&<p className="error">{message}</p>}{orders.length===0?<div className="empty"><div className="empty-icon">▤</div><b>{t.noOrders}</b></div>:<div className="order-list">{orders.map(order=><article className="order-card" key={order.id}><div className="order-top"><div><span className="order-number">#{order.order_number}</span><span className="table-tag">{t.table} {order.dining_tables?.table_number??'—'}</span></div><span className={'status status-'+order.status}>{statusText(order.status,t)}</span></div><div className="order-items">{(order.order_items||[]).map(item=><div className="order-line" key={item.id}><span>{item.quantity} × {itemName(item,lang)}</span><div className="item-actions"><span className={'mini-status '+(item.status==='ready'?'is-ready':'')}>{statusText(item.status,t)}</span>{kitchen&&item.status!=='ready'&&item.status!=='collected'&&<button className="tiny-action" onClick={()=>setItemStatus({...item,order_id:order.id},'ready')}>{t.markReady}</button>}</div></div>)}</div><small className="order-time">{new Date(order.created_at).toLocaleString(lang==='fr'?'fr-FR':lang==='ar'?'ar-DZ':'en-GB')}</small></article>)}</div>}</section><footer>SMART TABLE · Phase 2 · {profile.restaurant_id}</footer></section></main>
 }
-
-export default App
