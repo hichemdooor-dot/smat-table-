@@ -7,6 +7,7 @@ on:
 permissions:
   contents: read
 jobs:
+  # Validate the full React/Vite app before deployment.
   build:
     runs-on: ubuntu-latest
     steps:
