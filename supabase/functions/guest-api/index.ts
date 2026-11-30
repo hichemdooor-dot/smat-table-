@@ -34,6 +34,8 @@ Deno.serve(async(req:Request)=>{
    const token=newToken(),language=["fr","en","ar"].includes(body.language)?body.language:(table.restaurants.default_language||"fr");
    const {data:s,error:e}=await db.from("guest_sessions").insert({restaurant_id:table.restaurant_id,table_id:table.id,session_token_hash:await hash(token),language,expires_at:new Date(Date.now()+12*60*60*1000).toISOString()}).select("id,expires_at").single();
    if(e)throw e;
+   const {error:attachError}=await db.from("orders").update({guest_session_id:s.id}).eq("restaurant_id",table.restaurant_id).eq("table_id",table.id).is("guest_session_id",null).in("status",["new","preparing","partially_ready","ready"]).gte("created_at",new Date(Date.now()-12*60*60*1000).toISOString());
+   if(attachError)throw attachError;
    return reply({token,session_id:s.id,expires_at:s.expires_at,restaurant:table.restaurants.name,table_number:table.table_number,language});
   }
   const guest=await sessionFor(db,String(body.token||""));
@@ -52,7 +54,7 @@ Deno.serve(async(req:Request)=>{
    if(error)throw error;return reply({order_id:data.order_id,order_number:data.order_number});
   }
   if(body.action==="state"){
-   const [o,n]=await Promise.all([db.from("orders").select("id,order_number,status,created_at,ready_at,order_items(id,item_name_fr,item_name_en,item_name_ar,quantity,status,ready_at)").eq("guest_session_id",guest.id).order("created_at",{ascending:false}).limit(25),db.from("notifications").select("id,order_id,order_item_id,notification_type,title_fr,title_en,title_ar,body_fr,body_en,body_ar,created_at").eq("guest_session_id",guest.id).order("created_at",{ascending:false}).limit(30)]);
+   const [o,n]=await Promise.all([db.from("orders").select("id,order_number,status,created_at,ready_at,order_items(id,item_name_fr,item_name_en,item_name_ar,quantity,status,ready_at)").eq("restaurant_id",guest.restaurant_id).eq("table_id",guest.table_id).gte("created_at",new Date(Date.now()-12*60*60*1000).toISOString()).order("created_at",{ascending:false}).limit(25),db.from("notifications").select("id,order_id,order_item_id,notification_type,title_fr,title_en,title_ar,body_fr,body_en,body_ar,created_at").eq("guest_session_id",guest.id).order("created_at",{ascending:false}).limit(30)]);
    if(o.error)throw o.error;if(n.error)throw n.error;
    return reply({orders:o.data||[],notifications:n.data||[],table_number:guest.dining_tables.table_number});
   }
