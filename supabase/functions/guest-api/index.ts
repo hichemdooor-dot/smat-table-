@@ -36,6 +36,33 @@ Deno.serve(async(req:Request)=>{
    if(e)throw e;
    const {error:attachError}=await db.from("orders").update({guest_session_id:s.id}).eq("restaurant_id",table.restaurant_id).eq("table_id",table.id).is("guest_session_id",null).in("status",["new","preparing","partially_ready","ready"]).gte("created_at",new Date(Date.now()-12*60*60*1000).toISOString());
    if(attachError)throw attachError;
+
+   // Backfill ready notifications when a guest first scans after the kitchen finished the ticket.
+   const {data:readyOrders,error:readyError}=await db.from("orders")
+    .select("id,status,order_items(id,item_name_fr,item_name_en,item_name_ar,status)")
+    .eq("restaurant_id",table.restaurant_id).eq("table_id",table.id).eq("guest_session_id",s.id)
+    .in("status",["partially_ready","ready"]);
+   if(readyError)throw readyError;
+   const backfill:any[]=[];
+   for(const order of readyOrders||[]){
+    for(const item of order.order_items||[]){
+     if(item.status==="ready")backfill.push({
+      restaurant_id:table.restaurant_id,order_id:order.id,order_item_id:item.id,guest_session_id:s.id,
+      notification_type:"item_ready",title_fr:"Article prêt",title_en:"Item ready",title_ar:"الطبق جاهز",
+      body_fr:"Votre article « "+item.item_name_fr+" » est prêt.",
+      body_en:"Your item “"+item.item_name_en+"” is ready.",
+      body_ar:"الطبق « "+item.item_name_ar+" » جاهز.",delivery_status:"pending"
+     });
+    }
+    if(order.status==="ready")backfill.push({
+     restaurant_id:table.restaurant_id,order_id:order.id,guest_session_id:s.id,
+     notification_type:"order_ready",title_fr:"Commande prête",title_en:"Order ready",title_ar:"الطلب جاهز",
+     body_fr:"Votre commande est entièrement prête à être récupérée.",
+     body_en:"Your full order is ready for collection.",
+     body_ar:"طلبك جاهز بالكامل للاستلام.",delivery_status:"pending"
+    });
+   }
+   if(backfill.length){const {error:backfillError}=await db.from("notifications").insert(backfill);if(backfillError)throw backfillError;}
    return reply({token,session_id:s.id,expires_at:s.expires_at,restaurant:table.restaurants.name,table_number:table.table_number,language});
   }
   const guest=await sessionFor(db,String(body.token||""));
@@ -81,6 +108,22 @@ Deno.serve(async(req:Request)=>{
     guest_session_id:guest.id,endpoint,p256dh_key:p256dh,auth_key:auth,last_seen_at:new Date().toISOString()
    },{onConflict:"endpoint"});
    if(error)throw error;
+
+   // Retry pending ready alerts now that this guest has opted in on this device.
+   const [{data:pending,error:pendingError},{data:pushConfig,error:pushConfigError}]=await Promise.all([
+    db.from("notifications").select("id").eq("guest_session_id",guest.id).eq("delivery_status","pending").order("created_at",{ascending:true}).limit(20),
+    db.rpc("smart_table_get_push_config")
+   ]);
+   if(pendingError)throw pendingError;
+   if(pushConfigError)throw pushConfigError;
+   const baseUrl=Deno.env.get("SUPABASE_URL")||"https://shdupwsntbqgkbrwxrpu.supabase.co";
+   for(const notice of pending||[]){
+    await fetch(baseUrl+"/functions/v1/push-dispatch",{
+     method:"POST",
+     headers:{"Content-Type":"application/json","x-smart-table-hook":pushConfig.webhook_secret},
+     body:JSON.stringify({notification_id:notice.id})
+    });
+   }
    return reply({success:true});
   }
 
