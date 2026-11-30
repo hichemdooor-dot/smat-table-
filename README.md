@@ -70,6 +70,7 @@ Never place a Supabase service-role or secret key in Vite environment variables 
 ## Database and Edge Function
 - The Phase 2 transactional order workflow and indexes are recorded under `supabase/migrations`.
 - The guest API source is `supabase/functions/guest-api/index.ts`.
+- The owner/admin staff API source is `supabase/functions/staff-admin/index.ts`.
 - The `guest-api` Edge Function is deployed to the SMART TABLE Supabase project.
 - Guest sessions are random tokens; only SHA-256 hashes are stored in the database.
 - Guest menu/order/state access goes through the Edge Function; guest tables are not exposed directly to anonymous clients.
