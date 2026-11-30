@@ -27,6 +27,7 @@ export default function App(){
  const [tableId,setTableId]=useState(''),[cart,setCart]=useState([])
  const [loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[resetBusy,setResetBusy]=useState(false),[message,setMessage]=useState('')
  const setView=v=>{setViewState(v);if(session?.user?.id)localStorage.setItem('st-view-'+session.user.id,v)}
+ const view=viewState
  useEffect(()=>{if(!profile||!session?.user?.id)return;const saved=localStorage.getItem('st-view-'+session.user.id)||'orders';const allowed=['orders','tables','menu','staff','settings'];setViewState((profile.role==='owner'||profile.role==='admin')&&allowed.includes(saved)?saved:'orders')},[profile,session])
  const t=words[lang],dir=lang==='ar'?'rtl':'ltr'
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),30000);return()=>window.clearInterval(timer)},[])
