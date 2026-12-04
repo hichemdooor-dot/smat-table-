@@ -13,7 +13,7 @@ export default function Dashboard({profile,lang,orders=[],tables=[],onNavigate,o
  const [salesOrders,setSalesOrders]=useState([]),[dishes,setDishes]=useState([]),[busy,setBusy]=useState(true),[error,setError]=useState('')
  useEffect(()=>{let active=true;const since=new Date();since.setDate(since.getDate()-6);since.setHours(0,0,0,0)
   Promise.all([
-   supabase.from('orders').select('id,created_at,status,order_items(quantity,unit_price,item_name_fr,item_name_en,item_name_ar)').eq('restaurant_id',profile.restaurant_id).gte('created_at',since.toISOString()).neq('status','cancelled').order('created_at',{ascending:true}).limit(2000),
+   supabase.from('orders').select('id,created_at,status,order_items(quantity,unit_price,status,item_name_fr,item_name_en,item_name_ar)').eq('restaurant_id',profile.restaurant_id).gte('created_at',since.toISOString()).neq('status','cancelled').order('created_at',{ascending:true}).limit(2000),
    supabase.from('menu_items').select('id,name_fr,name_en,name_ar,image_url').eq('restaurant_id',profile.restaurant_id)
   ]).then(([a,b])=>{if(!active)return;if(a.error||b.error){setError((a.error||b.error).message)}else{setSalesOrders(a.data||[]);setDishes(b.data||[])}}).catch(e=>{if(active)setError(e.message||'Could not load dashboard data')}).finally(()=>{if(active)setBusy(false)})
   return()=>{active=false}
