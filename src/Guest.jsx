@@ -64,7 +64,7 @@ export default function Guest({qrToken}){
  const requestPush=async()=>{setPushBusy(true);await enableNotifications();setPushBusy(false)}
  const openCart=()=>document.getElementById('guest-cart')?.scrollIntoView({behavior:'smooth',block:'center'})
  const shown=items.filter(x=>(activeCategory==='all'||x.category_id===activeCategory)&&(!search||[x.name_fr,x.name_en,x.name_ar].some(s=>s?.toLowerCase().includes(search.toLowerCase()))))
- if(loading)return <main className="guest-loading"><span className="brand-mark">ST</span><p>{t.loading}</p></main>
+ if(loading)return <main className="guest-loading"><span className="brand-mark"><Icon name="chef" size={25}/></span><p>{t.loading}</p></main>
  if(error&&!token)return <main className="guest-error"><h1>SMART TABLE</h1><p>{error}</p><button onClick={()=>location.reload()}>{t.scan}</button></main>
  return <main className="guest-shell" dir={dir}>
   <header className="guest-header"><div className="guest-brand"><span className="brand-mark">ST</span><div><b>{info?.restaurant||'SMART TABLE'}</b><small>{t.table} {info?.table_number||'—'}</small></div></div><div className="guest-head-actions"><select value={lang} onChange={e=>changeLang(e.target.value)}><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select><button className="guest-notify" title={t.enable} aria-label={t.enable} onClick={()=>setPopup({kind:'push'})}><Icon name="bell" size={16}/> <span>{t.enable}</span></button></div></header>
