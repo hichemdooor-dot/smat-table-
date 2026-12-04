@@ -12,7 +12,7 @@ export default function Analytics({profile,lang='fr'}){
  useEffect(()=>{
   let active=true
   const since=new Date();since.setDate(since.getDate()-6);since.setHours(0,0,0,0)
-  supabase.from('orders').select('id,created_at,status,order_items(quantity,unit_price,item_name_fr,item_name_en,item_name_ar)')
+  supabase.from('orders').select('id,created_at,status,order_items(quantity,unit_price,status,item_name_fr,item_name_en,item_name_ar)')
    .eq('restaurant_id',profile.restaurant_id).gte('created_at',since.toISOString()).neq('status','cancelled')
    .order('created_at',{ascending:true}).limit(2000)
    .then(({data,error})=>{if(!active)return;if(error)setError(error.message);else setOrders(data||[])})
