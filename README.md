@@ -14,7 +14,7 @@ SMART TABLE intentionally focuses on dine-in ordering and pickup notification. I
 ## Current stack
 - React 19.3 + Vite 8
 - Supabase Auth, Postgres, RLS, Edge Functions and Realtime
-- Cloudflare Pages deployment target
+- Automated GitHub Pages deployment from `main` (Cloudflare Pages remains an alternative host)
 - PWA manifest + service worker shell
 - QR generation with qrcode.react
 
@@ -51,10 +51,14 @@ SMART TABLE intentionally focuses on dine-in ordering and pickup notification. I
 - Bar/drinks routing and network printer integration are shown as unavailable until the restaurant configures those workflows.
 
 ### Owner / admin
-- Manage active dining tables and capacities.
-- Generate and print table-specific QR codes.
-- Add menu categories and multilingual menu items with DZD prices.
-- Toggle item availability.
+- Responsive dark dashboard with seven-day order-value chart, active orders, popular dishes and operational shortcuts.
+- View order-value analytics. These figures are calculated from order records and are not confirmed collected payments.
+- Manage active dining tables and capacities; generate, print and copy table-specific QR links.
+- Add, edit and delete multilingual categories and menu items with DZD prices and dish descriptions.
+- Upload, replace and remove dish photos; toggle item availability.
+- Manage staff accounts, roles and active status through protected staff administration.
+- Search active orders, open kitchen/service queues and print individual order tickets.
+- Kitchen and service views are separate. Bar routing and network printer actions remain disabled until their integrations are configured.
 
 ## Supabase project
 This repository is intended for the separate SMART TABLE Supabase project:
@@ -71,11 +75,11 @@ Never place a Supabase service-role or secret key in Vite environment variables 
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the project's publishable key).
 5. Run `npm run dev`.
 
-## Cloudflare Pages
-- Framework preset: Vite
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Pages environment settings.
+## Hosting and deployment
+- The repository currently uses the GitHub Pages workflow at `.github/workflows/deploy-pages.yml` on pushes to `main`.
+- Vite uses the `/smat-table-/` base path for the GitHub Pages project site.
+- The workflow builds `dist` with the Supabase project URL and publishable browser key, uploads the Pages artifact and deploys it.
+- For an alternate Cloudflare Pages deployment, configure the Vite base path for the chosen domain and set `VITE_SUPABASE_URL` plus `VITE_SUPABASE_ANON_KEY` in Cloudflare Pages environment settings.
 
 ## Database and Edge Function
 - All seven applied database migrations are tracked under `supabase/migrations`, including the Phase 1 foundation and policy/FK fixes.
@@ -91,7 +95,7 @@ Never place a Supabase service-role or secret key in Vite environment variables 
 The Phase 3 shared-table notification trigger and migration are in `supabase/migrations`. The live database has the corresponding migration applied.
 
 ## Production checklist
-- Set the Cloudflare Pages environment variables and connect the repository to Pages.
+- Confirm GitHub Pages is enabled for the repository and the latest `main` deployment workflow completed successfully.
 - Set Supabase Auth Site URL and allowed redirect URLs to the deployed domain.
 - Configure a real SMTP provider for staff invitations and account recovery.
 - Enable Supabase leaked-password protection in Auth security settings.
@@ -99,10 +103,10 @@ The Phase 3 shared-table notification trigger and migration are in `supabase/mig
 - Test QR ordering and background push delivery on at least two real phones and a kitchen tablet before live service.
 
 ## Not yet production-complete
-- Cloudflare Pages has not yet been connected or deployed.
+- Cloudflare Pages is not connected; the repository's current automated host is GitHub Pages.
 - **Push opt-in:** customers must tap the notification control and allow notifications. Background delivery depends on browser/device support and network availability; the order page also polls for live updates while open.
 - **Staff invitations:** owner/admin invitations and role/active-state management are implemented through a protected Edge Function. Configure custom SMTP and Auth redirect URLs before inviting real staff.
-- **Operational controls:** ticket recall/history, kitchen-to-bar department routing, network/thermal printer integrations, menu modifiers and optional payment/POS integrations remain future enhancements. Bar and printer navigation is intentionally disabled until those integrations are implemented. Table activation/deactivation, category editing/deletion, dish descriptions/photos and item availability are implemented.
+- **Operational controls:** ticket recall/history, kitchen-to-bar department routing, network/thermal printer integrations, menu modifiers and optional payment/POS integrations remain future enhancements. Bar and printer navigation is intentionally disabled until those integrations are implemented. Table activation/deactivation, category editing/deletion, dish descriptions/photos, staff administration and order-ticket printing are implemented.
 - **Validation:** complete an end-to-end live test with real table QR codes, staff accounts, menu records, multiple customer phones, and a full new → preparing → ready → collected cycle before using it for service.
 
 ## Security notes
