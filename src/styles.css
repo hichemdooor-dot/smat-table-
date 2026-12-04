@@ -250,3 +250,118 @@ body{background:radial-gradient(ellipse at 4% 0%,#e9f0ff 0,transparent 34%),radi
 @media(max-width:1050px){.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.st-dashboard-grid{grid-template-columns:1fr}.st-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){.app-shell:has(.st-dashboard) .sidebar{width:min(290px,84vw);flex:0 0 auto}.app-shell:has(.st-dashboard) .main-panel{padding:0 14px 22px}.app-shell:has(.st-dashboard) .topbar{height:68px;margin:0 -14px 18px;padding:0 14px}.app-shell:has(.st-dashboard) .topbar h1{font-size:16px}.st-welcome{align-items:flex-start;flex-direction:column;margin-bottom:18px}.st-welcome h2{font-size:24px}.st-date{align-self:stretch}.st-kpis{gap:10px}.st-kpi{min-height:130px;padding:15px;border-radius:17px}.st-kpi strong{font-size:22px}.st-kpi>span{font-size:12px}.st-panel{padding:15px;border-radius:17px}.st-live-order{grid-template-columns:40px minmax(52px,1fr) auto;gap:8px;padding:9px 7px}.st-order-icon{width:37px;height:37px}.st-live-order time{display:none}.st-pill{font-size:9px;padding:6px 7px}.st-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.st-quick-grid button{min-height:108px}.st-chart{height:180px}.st-chart-labels{font-size:9px}.app-shell:has(.st-dashboard) .top-actions .secondary{font-size:0;padding:9px}.app-shell:has(.st-dashboard) .top-actions .secondary .st-icon{margin:0}}
 @media(max-width:380px){.st-kpi strong{font-size:18px}.st-kpi{padding:12px}.st-live-order{grid-template-columns:34px minmax(45px,1fr) auto}.st-order-icon{width:32px;height:32px}.st-pill{white-space:normal;text-align:center}}
+
+
+/* SMART TABLE dark visual system — every staff and owner screen */
+:root{--st-night:#080f20;--st-night-2:#0e1930;--st-card:#111d34;--st-card-2:#17243d;--st-line-dark:#293754;--st-text:#f5f7ff;--st-muted-dark:#aab6cc;--st-violet:#8a49e8;--st-blue-dark:#087fe1;--st-green-dark:#08a969}
+body{background:#080f20;color:#f5f7ff}
+.auth-shell,.setup{background:radial-gradient(ellipse at 14% 8%,#20294c 0,transparent 37%),radial-gradient(ellipse at 88% 90%,#251b48 0,transparent 32%),#080f20;color:#f5f7ff}
+.auth-brand{background:linear-gradient(145deg,#111d34,#0d172b);border:1px solid #293754;box-shadow:0 24px 70px #0005;color:#fff}
+.auth-brand h1{color:#fff}.auth-brand p{color:#aab6cc}
+.auth-food-visual{border:1px solid #34415e}
+.auth-card,.setup-card{background:linear-gradient(145deg,#111d34,#0d172b);border:1px solid #2a3855;color:#f5f7ff;box-shadow:0 24px 70px #0006}
+.auth-card label{color:#d6deee}.auth-card input{background:#0a1427;border:1px solid #34425e;color:#f5f7ff}
+.auth-card input::placeholder{color:#7e8ca7}.auth-card input:focus{border-color:#8a49e8;box-shadow:0 0 0 3px #8a49e833}
+.auth-card select,.setup select,.language{background:#101c34;border-color:#34425e;color:#f5f7ff}
+.setup-card h1,.setup-card p{color:#f5f7ff}.setup-card code{background:#0a1427;color:#cbd5e8;border:1px solid #273652}
+.auth-card .error,.error{background:#3a1b2b;color:#ffb4c4;border:1px solid #6d2a45}
+.app-shell:not(:has(.st-dashboard)){min-height:100vh;background:#080f20;color:#f5f7ff}
+.app-shell:not(:has(.st-dashboard)) .sidebar{background:linear-gradient(180deg,#091226,#0d1830 72%,#111b39);border-right:1px solid #26324d;color:#fff;box-shadow:12px 0 34px #0003}
+.app-shell:not(:has(.st-dashboard)) .sidebar .brand{padding-bottom:30px}
+.app-shell:not(:has(.st-dashboard)) .brand-mark{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#172b50,#202e5a);color:#ffad19;box-shadow:none}
+.app-shell:not(:has(.st-dashboard)) .brand b{font-size:19px;letter-spacing:-.6px;color:#fff}
+.app-shell:not(:has(.st-dashboard)) .brand b em{font-style:normal;color:#ffad19}
+.app-shell:not(:has(.st-dashboard)) .brand small{font-size:10px;color:#b4bfd4}
+.app-shell:not(:has(.st-dashboard)) .sidebar .nav-label{color:#8b9ab8}
+.app-shell:not(:has(.st-dashboard)) .sidebar .nav-item{color:#dbe3f5;border-color:transparent;background:transparent}
+.app-shell:not(:has(.st-dashboard)) .sidebar .nav-item:hover{background:#ffffff12;transform:none}
+.app-shell:not(:has(.st-dashboard)) .sidebar .nav-item.active{color:#fff;background:linear-gradient(105deg,#6927df,#322c85);box-shadow:0 10px 26px #4c2ab344}
+.app-shell:not(:has(.st-dashboard)) .sidebar .user-chip{border-color:#293754}
+.app-shell:not(:has(.st-dashboard)) .sidebar .user-chip b{color:#fff}
+.app-shell:not(:has(.st-dashboard)) .sidebar .user-chip small{color:#afbdd5}
+.app-shell:not(:has(.st-dashboard)) .sidebar .avatar{background:linear-gradient(135deg,#20c4c8,#6978ef);color:#fff}
+.app-shell:not(:has(.st-dashboard)) .sidebar .logout{background:#101c35;border-color:#2b3854;color:#dce5f7}
+.app-shell:not(:has(.st-dashboard)) .main-panel{max-width:none;background:radial-gradient(ellipse at 78% 0%,#19213c 0,transparent 38%),#080f20;color:#f4f6ff}
+.app-shell:not(:has(.st-dashboard)) .topbar{min-height:80px;margin:-32px -38px 24px;padding:14px 38px;background:#0d1629;border-bottom:1px solid #26324b}
+.app-shell:not(:has(.st-dashboard)) .topbar h1{color:#f7f8ff}
+.app-shell:not(:has(.st-dashboard)) .topbar .eyebrow{color:#16d77d}
+.app-shell:not(:has(.st-dashboard)) .topbar .st-online{display:flex;align-items:center;gap:7px}
+.app-shell:not(:has(.st-dashboard)) .st-online i{width:8px;height:8px;border-radius:50%;background:#17d77c;display:inline-block}
+.app-shell:not(:has(.st-dashboard)) .top-actions select,.app-shell:not(:has(.st-dashboard)) .top-actions .secondary{background:#121e35;color:#e5ebf8;border-color:#34415c}
+.app-shell:not(:has(.st-dashboard)) .hamburger-button{background:#17243e;border-color:#34415c}
+.app-shell:not(:has(.st-dashboard)) .hamburger-button span{background:#fff}
+.app-shell:not(:has(.st-dashboard)) .staff-visual-banner{background:linear-gradient(115deg,#27124e,#233e87 55%,#075b70)!important;border:1px solid #5c3aa2!important;box-shadow:0 16px 34px #0004}
+.app-shell:not(:has(.st-dashboard)) .staff-visual-banner h2{color:#fff}
+.app-shell:not(:has(.st-dashboard)) .staff-visual-banner p,.app-shell:not(:has(.st-dashboard)) .staff-visual-banner .eyebrow{color:#d8dafa}
+.app-shell:not(:has(.st-dashboard)) .stats .stat-card,.app-shell:not(:has(.st-dashboard)) .orders-panel{background:linear-gradient(145deg,#111d34,#0e192e);border:1px solid #293754;color:#f5f7ff;box-shadow:0 12px 28px #0003}
+.app-shell:not(:has(.st-dashboard)) .stat-card span,.app-shell:not(:has(.st-dashboard)) .stat-card small,.app-shell:not(:has(.st-dashboard)) .panel-heading p{color:#aab6cc}
+.app-shell:not(:has(.st-dashboard)) .stat-card strong{color:#fff}
+.app-shell:not(:has(.st-dashboard)) .panel-heading h2,.app-shell:not(:has(.st-dashboard)) .orders-panel h2{color:#fff}
+.app-shell:not(:has(.st-dashboard)) .order-card,.app-shell:not(:has(.st-dashboard)) .kitchen-ticket{background:#17243d;border:1px solid #2b3a57;color:#f5f7ff;box-shadow:0 8px 22px #0003}
+.app-shell:not(:has(.st-dashboard)) .order-number{color:#fff}
+.app-shell:not(:has(.st-dashboard)) .table-tag{background:#293653;color:#d6e2fa}
+.app-shell:not(:has(.st-dashboard)) .order-items{border-color:#2a3852}
+.app-shell:not(:has(.st-dashboard)) .order-line{color:#e6ebf6}
+.app-shell:not(:has(.st-dashboard)) .mini-status,.app-shell:not(:has(.st-dashboard)) .order-time{color:#aab6cc}
+.app-shell:not(:has(.st-dashboard)) .status-new{background:#173c70;color:#9ccaff}
+.app-shell:not(:has(.st-dashboard)) .status-preparing,.app-shell:not(:has(.st-dashboard)) .status-partially_ready{background:#55380f;color:#ffd58a}
+.app-shell:not(:has(.st-dashboard)) .status-ready{background:#064b3a;color:#7af0bd}
+.app-shell:not(:has(.st-dashboard)) .status-cancelled{background:#5b2032;color:#ffb4c4}
+.app-shell:not(:has(.st-dashboard)) .kitchen-filters button{background:#121e35;border-color:#34415c;color:#d1dbee}
+.app-shell:not(:has(.st-dashboard)) .kitchen-filters button.active{background:linear-gradient(105deg,#6927df,#322c85);border-color:#8a49e8;color:#fff}
+.app-shell:not(:has(.st-dashboard)) .empty{color:#aab6cc}
+.app-shell:not(:has(.st-dashboard)) .empty b{color:#f5f7ff}
+.app-shell:not(:has(.st-dashboard)) .empty-icon{color:#9273da}
+.app-shell:not(:has(.st-dashboard)) .order-builder label{color:#d8e1f2}
+.app-shell:not(:has(.st-dashboard)) .order-builder label select,.app-shell:not(:has(.st-dashboard)) .manage-form input,.app-shell:not(:has(.st-dashboard)) .manage-form select,.app-shell:not(:has(.st-dashboard)) .manage-search,.app-shell:not(:has(.st-dashboard)) input,.app-shell:not(:has(.st-dashboard)) textarea,.app-shell:not(:has(.st-dashboard)) select{background:#0b162a;border:1px solid #34425e;color:#f5f7ff}
+.app-shell:not(:has(.st-dashboard)) input::placeholder,.app-shell:not(:has(.st-dashboard)) textarea::placeholder{color:#7888a5}
+.app-shell:not(:has(.st-dashboard)) .menu-picker,.app-shell:not(:has(.st-dashboard)) .cart-box{background:#111d34;border:1px solid #293754;color:#f5f7ff;box-shadow:none}
+.app-shell:not(:has(.st-dashboard)) .menu-picker>b,.app-shell:not(:has(.st-dashboard)) .cart-box>b{color:#fff}
+.app-shell:not(:has(.st-dashboard)) .menu-option{background:#111d34;color:#eaf0fb;border-top-color:#293754}
+.app-shell:not(:has(.st-dashboard)) .menu-option:hover{background:#1b2a47;color:#fff}
+.app-shell:not(:has(.st-dashboard)) .menu-option>span small{color:#aab6cc}
+.app-shell:not(:has(.st-dashboard)) .menu-option>strong{color:#a77bff}
+.app-shell:not(:has(.st-dashboard)) .cart-line{border-color:#293754;color:#eaf0fb}
+.app-shell:not(:has(.st-dashboard)) .cart-line button{background:#1b2944;border-color:#354462;color:#eaf0fb}
+.app-shell:not(:has(.st-dashboard)) .cart-total{border-color:#35415d;color:#fff}
+.app-shell:not(:has(.st-dashboard)) .primary,.app-shell:not(:has(.st-dashboard)) .cart-box .primary{background:linear-gradient(105deg,#6927df,#322c85);color:#fff}
+.app-shell:not(:has(.st-dashboard)) .secondary,.app-shell:not(:has(.st-dashboard)) .logout{background:#14213a;border-color:#34415d;color:#e5ebf8}
+.app-shell:not(:has(.st-dashboard)) .tiny-action{background:#075d45;color:#8df0c6}
+.app-shell:not(:has(.st-dashboard)) footer{color:#71809d}
+.app-shell:not(:has(.st-dashboard)) .manage-page{color:#f4f6ff}
+.app-shell:not(:has(.st-dashboard)) .manage-visual-banner{background:linear-gradient(112deg,#27124e 0%,#263d88 52%,#075b70 100%)!important;border:1px solid #5b3b9a!important;box-shadow:0 16px 34px #0004}
+.app-shell:not(:has(.st-dashboard)) .manage-form,.app-shell:not(:has(.st-dashboard)) .manage-items,.app-shell:not(:has(.st-dashboard)) .manage-staff-list,.app-shell:not(:has(.st-dashboard)) .qr-card{background:linear-gradient(145deg,#111d34,#0e192e);border:1px solid #293754;color:#f5f7ff;box-shadow:0 12px 26px #0003}
+.app-shell:not(:has(.st-dashboard)) .manage-form h2,.app-shell:not(:has(.st-dashboard)) .manage-section-head h2,.app-shell:not(:has(.st-dashboard)) .manage-item b,.app-shell:not(:has(.st-dashboard)) .staff-person b,.app-shell:not(:has(.st-dashboard)) .qr-meta b{color:#f5f7ff}
+.app-shell:not(:has(.st-dashboard)) .manage-form label,.app-shell:not(:has(.st-dashboard)) .manage-form label small{color:#b7c3d8}
+.app-shell:not(:has(.st-dashboard)) .manage-item,.app-shell:not(:has(.st-dashboard)) .staff-row{border-color:#293754;color:#eaf0fb}
+.app-shell:not(:has(.st-dashboard)) .manage-item:hover,.app-shell:not(:has(.st-dashboard)) .category-list .staff-row:nth-child(odd),.app-shell:not(:has(.st-dashboard)) .manage-staff-list .staff-row:nth-child(odd){background:#17243d}
+.app-shell:not(:has(.st-dashboard)) .manage-item small,.app-shell:not(:has(.st-dashboard)) .staff-person small,.app-shell:not(:has(.st-dashboard)) .qr-meta small{color:#9eacc4}
+.app-shell:not(:has(.st-dashboard)) .manage-item-actions button,.app-shell:not(:has(.st-dashboard)) .staff-controls button,.app-shell:not(:has(.st-dashboard)) .staff-controls select,.app-shell:not(:has(.st-dashboard)) .qr-actions button{background:#17243d;border-color:#34415e;color:#e5ebf8}
+.app-shell:not(:has(.st-dashboard)) .manage-item-actions .available,.app-shell:not(:has(.st-dashboard)) .staff-controls .available{background:#064b3a;border-color:#087454;color:#8df0c6}
+.app-shell:not(:has(.st-dashboard)) .manage-item-actions .unavailable,.app-shell:not(:has(.st-dashboard)) .staff-controls .unavailable{background:#57390f;border-color:#8c5d17;color:#ffdb91}
+.app-shell:not(:has(.st-dashboard)) .manage-item-actions .delete-item,.app-shell:not(:has(.st-dashboard)) .staff-controls .delete-item{background:#542137;border-color:#85344e;color:#ffb7c8}
+.app-shell:not(:has(.st-dashboard)) .manage-tabs{border-color:#293754}
+.app-shell:not(:has(.st-dashboard)) .manage-tabs button{color:#aab6cc}
+.app-shell:not(:has(.st-dashboard)) .manage-tabs button.active{color:#fff;border-color:#a45af0}
+.app-shell:not(:has(.st-dashboard)) .manage-message{background:#103a36;border:1px solid #176a58;color:#a1f3d3}
+.app-shell:not(:has(.st-dashboard)) .qr-paper,.app-shell:not(:has(.st-dashboard)) .qr-print-code{background:#fff;border-color:#dbe1ec}
+.app-shell:not(:has(.st-dashboard)) .qr-url{color:#9eacc4}
+.app-shell:not(:has(.st-dashboard)) .analytics-stats article,.app-shell:not(:has(.st-dashboard)) .analytics-card{background:#111d34;border-color:#293754;color:#f5f7ff}
+.app-shell:not(:has(.st-dashboard)) .analytics-stats span,.app-shell:not(:has(.st-dashboard)) .analytics-card p,.app-shell:not(:has(.st-dashboard)) .analytics-bar-col small,.app-shell:not(:has(.st-dashboard)) .analytics-bar-col strong,.app-shell:not(:has(.st-dashboard)) .analytics-best span{color:#aab6cc}
+.app-shell:not(:has(.st-dashboard)) .analytics-stats strong,.app-shell:not(:has(.st-dashboard)) .analytics-card h3,.app-shell:not(:has(.st-dashboard)) .analytics-best b{color:#fff}
+.app-shell:not(:has(.st-dashboard)) .analytics-best{border-color:#293754}
+.app-shell:not(:has(.st-dashboard)) .analytics-bar-track{background:#26334e}
+.app-shell:not(:has(.st-dashboard)) .analytics-subtitle{color:#aab6cc}
+@media(max-width:700px){
+ .app-shell:not(:has(.st-dashboard)) .sidebar{background:linear-gradient(100deg,#091226,#17244a 65%,#28174f);border-radius:0 0 18px 18px}
+ .app-shell:not(:has(.st-dashboard)) .sidebar .nav-item.active{background:linear-gradient(105deg,#6927df,#322c85)}
+ .app-shell:not(:has(.st-dashboard)) .main-panel{padding:0 14px 22px}
+ .app-shell:not(:has(.st-dashboard)) .topbar{margin:0 -14px 18px;padding:12px 14px;min-height:68px}
+ .app-shell:not(:has(.st-dashboard)) .topbar h1{font-size:19px}
+ .app-shell:not(:has(.st-dashboard)) .top-actions .secondary{font-size:0;padding:9px}
+ .app-shell:not(:has(.st-dashboard)) .top-actions .secondary .st-icon{margin:0}
+}
+@media print{
+ body{background:#fff!important;color:#000!important}
+ .app-shell .main-panel,.app-shell .manage-page,.app-shell .qr-card,.app-shell .qr-print-poster{color:#17243b!important}
+}
