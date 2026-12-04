@@ -389,7 +389,6 @@ body{background:#080f20;color:#f5f7ff}
  .st-order-search{width:100%;flex:1;min-width:0}
 }
 @media print{
- @page{margin:12mm}
  body.printing-ticket{background:#fff!important;color:#111!important}
  body.printing-ticket *{visibility:hidden!important}
  body.printing-ticket .print-selected,body.printing-ticket .print-selected *{visibility:visible!important}
