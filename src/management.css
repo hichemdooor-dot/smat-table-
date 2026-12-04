@@ -96,3 +96,8 @@
 .manage-form textarea{width:100%;min-height:68px;resize:vertical;border:1px solid #34425e;border-radius:10px;padding:10px 12px;background:#0a1529;color:#f5f7ff;font:inherit;font-size:12px;outline:none}
 .manage-form textarea:focus{border-color:#9860ef;box-shadow:0 0 0 3px #8b50e833}
 .manage-form textarea::placeholder{color:#7e8ca7}
+
+/* Dark theme for edit-modal description fields */
+.manage-modal textarea{width:100%;min-height:68px;resize:vertical;border:1px solid #3a4968;border-radius:11px;padding:10px 12px;background:#0a1529;color:#f5f7ff;font:inherit;font-size:13px;outline:none;color-scheme:dark}
+.manage-modal textarea:focus{border-color:#9860ef;box-shadow:0 0 0 3px #8b50e833}
+.manage-modal textarea::placeholder{color:#7e8ca7;opacity:1}
