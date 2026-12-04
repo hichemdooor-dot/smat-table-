@@ -365,3 +365,6 @@ body{background:#080f20;color:#f5f7ff}
  body{background:#fff!important;color:#000!important}
  .app-shell .main-panel,.app-shell .manage-page,.app-shell .qr-card,.app-shell .qr-print-poster{color:#17243b!important}
 }
+
+.app-shell:not(:has(.st-dashboard)) .brand-mark,.app-shell:not(:has(.st-dashboard)) .auth-brand .brand-mark{background:linear-gradient(145deg,#172b50,#202e5a);color:#ffad19;box-shadow:none}
+.auth-brand .brand-mark{background:linear-gradient(145deg,#172b50,#202e5a)!important;color:#ffad19!important;box-shadow:none!important}
