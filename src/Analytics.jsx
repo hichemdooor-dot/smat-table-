@@ -1,0 +1,51 @@
+import { useEffect, useMemo, useState } from 'react'
+import { supabase } from './supabase'
+
+const labels = {
+ fr:{title:'Performance du restaurant',subtitle:'Vue des ventes et des articles les plus commandés.',revenue:'Chiffre d’affaires',orders:'Commandes',average:'Panier moyen',best:'Articles populaires',daily:'Ventes des 7 derniers jours',empty:'Aucune vente sur cette période.',count:'commandes',items:'articles vendus'},
+ en:{title:'Restaurant performance',subtitle:'Sales overview and most ordered menu items.',revenue:'Revenue',orders:'Orders',average:'Average order',best:'Popular items',daily:'Sales over the last 7 days',empty:'No sales in this period.',count:'orders',items:'items sold'},
+ ar:{title:'أداء المطعم',subtitle:'ملخص المبيعات والأطباق الأكثر طلباً.',revenue:'الإيرادات',orders:'الطلبات',average:'متوسط الطلب',best:'الأطباق الأكثر طلباً',daily:'مبيعات آخر 7 أيام',empty:'لا توجد مبيعات خلال هذه الفترة.',count:'طلبات',items:'أطباق مباعة'}
+}
+export default function Analytics({profile,lang='fr'}){
+ const t=labels[lang]||labels.fr,dir=lang==='ar'?'rtl':'ltr'
+ const [orders,setOrders]=useState([]),[busy,setBusy]=useState(true),[error,setError]=useState('')
+ useEffect(()=>{
+  let active=true
+  const since=new Date();since.setDate(since.getDate()-6);since.setHours(0,0,0,0)
+  supabase.from('orders').select('id,created_at,status,order_items(quantity,unit_price,item_name_fr)')
+   .eq('restaurant_id',profile.restaurant_id).gte('created_at',since.toISOString()).neq('status','cancelled')
+   .order('created_at',{ascending:true}).limit(2000)
+   .then(({data,error})=>{if(!active)return;if(error)setError(error.message);else setOrders(data||[]);setBusy(false)})
+  return()=>{active=false}
+ },[profile.restaurant_id])
+ const money=v=>new Intl.NumberFormat(lang==='fr'?'fr-FR':lang==='ar'?'ar-DZ':'en-GB',{style:'currency',currency:'DZD',maximumFractionDigits:0}).format(v||0)
+ const stats=useMemo(()=>{
+  const revenue=orders.reduce((s,o)=>s+(o.order_items||[]).reduce((n,i)=>n+Number(i.unit_price||0)*Number(i.quantity||0),0),0)
+  const quantities={}
+  const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));d.setHours(0,0,0,0);return {key:d.toLocaleDateString('en-CA'),label:d.toLocaleDateString(lang==='fr'?'fr-FR':lang==='ar'?'ar-DZ':'en-GB',{weekday:'short'}),value:0}})
+  const dayMap=new Map(days.map(d=>[d.key,d]))
+  for(const order of orders){
+   const key=new Date(order.created_at).toLocaleDateString('en-CA')
+   if(dayMap.has(key))dayMap.get(key).value+=(order.order_items||[]).reduce((n,i)=>n+Number(i.unit_price||0)*Number(i.quantity||0),0)
+   for(const item of order.order_items||[]){const name=item.item_name_fr||'—';quantities[name]=(quantities[name]||0)+Number(item.quantity||0)}
+  }
+  return {revenue,days,best:Object.entries(quantities).sort((a,b)=>b[1]-a[1]).slice(0,5)}
+ },[orders,lang])
+ const average=orders.length?stats.revenue/orders.length:0,maxDay=Math.max(1,...stats.days.map(d=>d.value))
+ return <section className="analytics-page" dir={dir}>
+  <div className="manage-visual-banner"><div><span>SMART TABLE · INSIGHTS</span><h2>{t.title}</h2></div></div>
+  <p className="analytics-subtitle">{t.subtitle}</p>
+  {error&&<p className="error">{error}</p>}
+  {busy?<p>{lang==='fr'?'Chargement…':lang==='ar'?'جار التحميل…':'Loading…'}</p>:<>
+   <div className="analytics-stats">
+    <article><span>{t.revenue}</span><strong>{money(stats.revenue)}</strong></article>
+    <article><span>{t.orders}</span><strong>{orders.length}</strong></article>
+    <article><span>{t.average}</span><strong>{money(average)}</strong></article>
+   </div>
+   <div className="analytics-grid">
+    <section className="analytics-card"><h3>{t.daily}</h3><div className="analytics-bars">{stats.days.map(d=><div className="analytics-bar-col" key={d.key}><strong>{d.value?money(d.value):'—'}</strong><div className="analytics-bar-track"><i style={{height:(d.value/maxDay*100)+'%'}}/></div><small>{d.label}</small></div>)}</div></section>
+    <section className="analytics-card"><h3>{t.best}</h3>{stats.best.length?stats.best.map(([name,count],i)=><div className="analytics-best" key={name}><b>{i+1}. {name}</b><span>{count} {t.items}</span></div>):<p className="analytics-empty">{t.empty}</p>}</section>
+   </div>
+  </>}
+ </section>
+}
