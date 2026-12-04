@@ -25,8 +25,8 @@ export default function Dashboard({profile,lang,orders=[],tables=[],onNavigate,o
   const map=new Map(days.map(x=>[x.key,x]));const popular={}
   let revenue=0,todayRevenue=0,todayOrders=0
   const today=dateKey(new Date())
-  for(const o of salesOrders){const amount=(o.order_items||[]).reduce((s,i)=>s+Number(i.unit_price||0)*Number(i.quantity||0),0);revenue+=amount;const key=dateKey(o.created_at);if(map.has(key))map.get(key).value+=amount;if(key===today){todayRevenue+=amount;todayOrders++}
-   for(const item of o.order_items||[]){const name=lang==='ar'?(item.item_name_ar||item.item_name_fr):lang==='en'?(item.item_name_en||item.item_name_fr):item.item_name_fr;const k=name||'—';popular[k]=(popular[k]||0)+Number(item.quantity||0)}
+  for(const o of salesOrders){const saleItems=(o.order_items||[]).filter(i=>i.status!=='cancelled');const amount=saleItems.reduce((s,i)=>s+Number(i.unit_price||0)*Number(i.quantity||0),0);revenue+=amount;const key=dateKey(o.created_at);if(map.has(key))map.get(key).value+=amount;if(key===today&&saleItems.length){todayRevenue+=amount;todayOrders++}
+   for(const item of saleItems){const name=lang==='ar'?(item.item_name_ar||item.item_name_fr):lang==='en'?(item.item_name_en||item.item_name_fr):item.item_name_fr;const k=name||'—';popular[k]=(popular[k]||0)+Number(item.quantity||0)}
   }
   return {days,revenue,todayRevenue,todayOrders,average:todayOrders?todayRevenue/todayOrders:0,popular:Object.entries(popular).sort((a,b)=>b[1]-a[1]).slice(0,3)}
  },[salesOrders,lang])
