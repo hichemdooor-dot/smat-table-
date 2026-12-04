@@ -138,3 +138,5 @@
  .guest-content{padding-bottom:35px}
  .guest-side{gap:12px}
 }
+
+.guest-brand .brand-mark,.guest-loading .brand-mark{background:linear-gradient(145deg,#172b50,#202e5a)!important;color:#ffad19!important;box-shadow:none!important}
