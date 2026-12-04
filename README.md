@@ -35,11 +35,20 @@ SMART TABLE intentionally focuses on dine-in ordering and pickup notification. I
 - Submit orders through a database RPC that reads prices from the database and creates the ticket + items atomically.
 - See live order status and mark ready items as collected.
 
-### Kitchen
-- Separate kitchen role view.
-- Live ticket queue, item-level status and elapsed order age.
-- Filter by all, new, preparing and ready.
+### Kitchen and service
+- Separate kitchen role view with a live ticket queue, item-level status and elapsed order age.
+- Filter kitchen work by all, new, preparing and ready.
 - Move individual items from new to preparing to ready.
+- Owner/admin can open a dedicated kitchen queue and a service queue containing ready items.
+- Search orders by order number, table number or dish, and print an individual order ticket.
+
+### Owner / admin
+- Dark responsive dashboard with order-value summaries, a seven-day chart, active orders and popular dishes.
+- Order-value metrics exclude cancelled orders and cancelled line items; they are not payment/collected-revenue reports.
+- Manage staff, tables, categories, menu items, multilingual dish descriptions and menu photos.
+- Edit tables, categories, dishes and staff using in-page forms rather than browser prompts.
+- View order-value analytics and print table QR posters.
+- Bar/drinks routing and network printer integration are shown as unavailable until the restaurant configures those workflows.
 
 ### Owner / admin
 - Manage active dining tables and capacities.
@@ -93,7 +102,7 @@ The Phase 3 shared-table notification trigger and migration are in `supabase/mig
 - Cloudflare Pages has not yet been connected or deployed.
 - **Push opt-in:** customers must tap the notification control and allow notifications. Background delivery depends on browser/device support and network availability; the order page also polls for live updates while open.
 - **Staff invitations:** owner/admin invitations and role/active-state management are implemented through a protected Edge Function. Configure custom SMTP and Auth redirect URLs before inviting real staff.
-- **Operational controls:** category editing/deletion, ticket recall/history, kitchen routing/printers, menu images/modifiers and optional payment/POS integrations remain future enhancements. Table activation/deactivation and item availability are implemented.
+- **Operational controls:** ticket recall/history, kitchen-to-bar department routing, network/thermal printer integrations, menu modifiers and optional payment/POS integrations remain future enhancements. Bar and printer navigation is intentionally disabled until those integrations are implemented. Table activation/deactivation, category editing/deletion, dish descriptions/photos and item availability are implemented.
 - **Validation:** complete an end-to-end live test with real table QR codes, staff accounts, menu records, multiple customer phones, and a full new → preparing → ready → collected cycle before using it for service.
 
 ## Security notes
