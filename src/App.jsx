@@ -31,6 +31,7 @@ export default function App(){
  const view=viewState
  useEffect(()=>{if(!profile||!session?.user?.id)return;const saved=localStorage.getItem('st-view-'+session.user.id)||'orders';const allowed=['orders','orders-list','kitchen-view','service-view','tables','menu','staff','analytics','settings'];setViewState((profile.role==='owner'||profile.role==='admin')&&allowed.includes(saved)?saved:'orders')},[profile,session])
  const t=words[lang],dir=lang==='ar'?'rtl':'ltr'
+ useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=dir},[lang,dir])
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),30000);return()=>window.clearInterval(timer)},[])
  useEffect(()=>{if(!printingOrderId)return;const finish=()=>{document.body.classList.remove('printing-ticket');setPrintingOrderId('')};window.addEventListener('afterprint',finish);const timer=window.setTimeout(()=>window.print(),140);return()=>{window.clearTimeout(timer);window.removeEventListener('afterprint',finish)}},[printingOrderId])
  useEffect(()=>{const handler=e=>{e.preventDefault();setInstallPrompt(e)};window.addEventListener('beforeinstallprompt',handler);return()=>window.removeEventListener('beforeinstallprompt',handler)},[])
