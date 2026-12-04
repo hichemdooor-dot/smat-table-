@@ -30,7 +30,7 @@ export default function Analytics({profile,lang='fr'}){
   const dayMap=new Map(days.map(d=>[d.key,d]))
   for(const order of orders){
    const key=dateKey(order.created_at)
-   if(dayMap.has(key))dayMap.get(key).value+=(order.order_items||[]).reduce((n,i)=>n+Number(i.unit_price||0)*Number(i.quantity||0),0)
+   if(dayMap.has(key))dayMap.get(key).value+=(order.order_items||[]).filter(i=>i.status!=='cancelled').reduce((n,i)=>n+Number(i.unit_price||0)*Number(i.quantity||0),0)
    for(const item of (order.order_items||[]).filter(i=>i.status!=='cancelled')){const name=lang==='ar'?(item.item_name_ar||item.item_name_fr):lang==='en'?(item.item_name_en||item.item_name_fr):(item.item_name_fr||'—');quantities[name]=(quantities[name]||0)+Number(item.quantity||0)}
   }
   return {revenue,activeOrders:activeOrders.length,days,best:Object.entries(quantities).sort((a,b)=>b[1]-a[1]).slice(0,5)}
