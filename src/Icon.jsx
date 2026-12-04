@@ -2,6 +2,7 @@ import React from 'react'
 
 const paths = {
   dashboard:['M3 3h8v8H3z','M13 3h8v5h-8z','M13 10h8v11h-8z','M3 13h8v8H3z'],
+  chart:['M3 3v18h18','M8 16v-5','M13 16V6','M18 16v-8'],
   tables:['M3 5h18v14H3z','M3 10h18','M9 10v9','M15 10v9'],
   menu:['M4 6h16','M4 12h16','M4 18h16'],
   users:['M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2','M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8','M20 21v-2a4 4 0 0 0-3-3.87','M16 3.13a4 4 0 0 1 0 7.75'],
