@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
 
 const labels = {
- fr:{title:'Performance du restaurant',subtitle:'Vue des ventes et des articles les plus commandés.',revenue:'Chiffre d’affaires',orders:'Commandes',average:'Panier moyen',best:'Articles populaires',daily:'Ventes des 7 derniers jours',empty:'Aucune vente sur cette période.',count:'commandes',items:'articles vendus'},
- en:{title:'Restaurant performance',subtitle:'Sales overview and most ordered menu items.',revenue:'Revenue',orders:'Orders',average:'Average order',best:'Popular items',daily:'Sales over the last 7 days',empty:'No sales in this period.',count:'orders',items:'items sold'},
- ar:{title:'أداء المطعم',subtitle:'ملخص المبيعات والأطباق الأكثر طلباً.',revenue:'الإيرادات',orders:'الطلبات',average:'متوسط الطلب',best:'الأطباق الأكثر طلباً',daily:'مبيعات آخر 7 أيام',empty:'لا توجد مبيعات خلال هذه الفترة.',count:'طلبات',items:'أطباق مباعة'}
+ fr:{title:'Performance du restaurant',subtitle:'Vue des ventes et des articles les plus commandés.',revenue:'Valeur des commandes',orders:'Commandes',average:'Moyenne par commande',best:'Articles populaires',daily:'Valeur des commandes sur 7 jours',empty:'Aucune vente sur cette période.',count:'commandes',items:'articles vendus'},
+ en:{title:'Restaurant performance',subtitle:'Sales overview and most ordered menu items.',revenue:'Order value',orders:'Orders',average:'Average order value',best:'Popular items',daily:'Order value over the last 7 days',empty:'No sales in this period.',count:'orders',items:'items sold'},
+ ar:{title:'أداء المطعم',subtitle:'ملخص المبيعات والأطباق الأكثر طلباً.',revenue:'قيمة الطلبات',orders:'الطلبات',average:'متوسط قيمة الطلب',best:'الأطباق الأكثر طلباً',daily:'قيمة الطلبات خلال آخر 7 أيام',empty:'لا توجد مبيعات خلال هذه الفترة.',count:'طلبات',items:'أطباق مباعة'}
 }
 export default function Analytics({profile,lang='fr'}){
  const t=labels[lang]||labels.fr,dir=lang==='ar'?'rtl':'ltr'
@@ -12,12 +12,13 @@ export default function Analytics({profile,lang='fr'}){
  useEffect(()=>{
   let active=true
   const since=new Date();since.setDate(since.getDate()-6);since.setHours(0,0,0,0)
-  supabase.from('orders').select('id,created_at,status,order_items(quantity,unit_price,item_name_fr)')
+  supabase.from('orders').select('id,created_at,status,order_items(quantity,unit_price,item_name_fr,item_name_en,item_name_ar)')
    .eq('restaurant_id',profile.restaurant_id).gte('created_at',since.toISOString()).neq('status','cancelled')
    .order('created_at',{ascending:true}).limit(2000)
    .then(({data,error})=>{if(!active)return;if(error)setError(error.message);else setOrders(data||[]);setBusy(false)})
   return()=>{active=false}
  },[profile.restaurant_id])
+ const dateKey=value=>{const d=new Date(value);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
  const money=v=>new Intl.NumberFormat(lang==='fr'?'fr-FR':lang==='ar'?'ar-DZ':'en-GB',{style:'currency',currency:'DZD',maximumFractionDigits:0}).format(v||0)
  const stats=useMemo(()=>{
   const revenue=orders.reduce((s,o)=>s+(o.order_items||[]).reduce((n,i)=>n+Number(i.unit_price||0)*Number(i.quantity||0),0),0)
@@ -25,15 +26,16 @@ export default function Analytics({profile,lang='fr'}){
   const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));d.setHours(0,0,0,0);return {key:d.toLocaleDateString('en-CA'),label:d.toLocaleDateString(lang==='fr'?'fr-FR':lang==='ar'?'ar-DZ':'en-GB',{weekday:'short'}),value:0}})
   const dayMap=new Map(days.map(d=>[d.key,d]))
   for(const order of orders){
-   const key=new Date(order.created_at).toLocaleDateString('en-CA')
+   const key=dateKey(order.created_at)
    if(dayMap.has(key))dayMap.get(key).value+=(order.order_items||[]).reduce((n,i)=>n+Number(i.unit_price||0)*Number(i.quantity||0),0)
-   for(const item of order.order_items||[]){const name=item.item_name_fr||'—';quantities[name]=(quantities[name]||0)+Number(item.quantity||0)}
+   for(const item of order.order_items||[]){const name=lang==='ar'?(item.item_name_ar||item.item_name_fr):lang==='en'?(item.item_name_en||item.item_name_fr):(item.item_name_fr||'—');quantities[name]=(quantities[name]||0)+Number(item.quantity||0)}
   }
   return {revenue,days,best:Object.entries(quantities).sort((a,b)=>b[1]-a[1]).slice(0,5)}
  },[orders,lang])
  const average=orders.length?stats.revenue/orders.length:0,maxDay=Math.max(1,...stats.days.map(d=>d.value))
  return <section className="analytics-page" dir={dir}>
   <div className="manage-visual-banner"><div><span>SMART TABLE · INSIGHTS</span><h2>{t.title}</h2></div></div>
+  <p className="analytics-subtitle">{lang==='fr'?'Montants calculés à partir des commandes enregistrées, pas des paiements encaissés.':lang==='ar'?'المبالغ محسوبة من الطلبات المسجلة وليست المدفوعات المحصلة.':'Amounts are calculated from recorded orders, not confirmed payments.'}</p>
   <p className="analytics-subtitle">{t.subtitle}</p>
   {error&&<p className="error">{error}</p>}
   {busy?<p>{lang==='fr'?'Chargement…':lang==='ar'?'جار التحميل…':'Loading…'}</p>:<>
