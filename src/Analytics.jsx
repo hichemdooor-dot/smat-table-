@@ -23,7 +23,7 @@ export default function Analytics({profile,lang='fr'}){
  const stats=useMemo(()=>{
   const revenue=orders.reduce((s,o)=>s+(o.order_items||[]).reduce((n,i)=>n+Number(i.unit_price||0)*Number(i.quantity||0),0),0)
   const quantities={}
-  const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));d.setHours(0,0,0,0);return {key:d.toLocaleDateString('en-CA'),label:d.toLocaleDateString(lang==='fr'?'fr-FR':lang==='ar'?'ar-DZ':'en-GB',{weekday:'short'}),value:0}})
+  const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));d.setHours(0,0,0,0);return {key:dateKey(d),label:d.toLocaleDateString(lang==='fr'?'fr-FR':lang==='ar'?'ar-DZ':'en-GB',{weekday:'short'}),value:0}})
   const dayMap=new Map(days.map(d=>[d.key,d]))
   for(const order of orders){
    const key=dateKey(order.created_at)
