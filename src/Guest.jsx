@@ -36,6 +36,7 @@ export default function Guest({qrToken}){
  const [pushBusy,setPushBusy]=useState(false)
  const seen=useRef(null)
  const t=words[lang],dir=lang==='ar'?'rtl':'ltr'
+ useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=dir},[lang,dir])
  const money=v=>new Intl.NumberFormat(lang==='fr'?'fr-FR':lang==='ar'?'ar-DZ':'en-GB',{style:'currency',currency:'DZD',maximumFractionDigits:0}).format(Number(v||0))
  const call=async(action,extra={})=>{const {data,error}=await supabase.functions.invoke('guest-api',{body:{action,token,...extra}});if(error)throw error;if(data?.error)throw new Error(data.error);return data}
  const refresh=useCallback(async(tkn)=>{const data=await call('state',{token:tkn});setOrders(data.orders||[]);const next=data.notifications||[];if(seen.current){const fresh=next.filter(n=>!seen.current.has(n.id));if(fresh.length){const latest=fresh[0];setPopup({kind:'order',title:title(latest,lang),message:body(latest,lang)});if('vibrate'in navigator)navigator.vibrate([180,70,180]);if('Notification'in window&&Notification.permission==='granted'&&'serviceWorker'in navigator){navigator.serviceWorker.ready.then(async reg=>{const existing=await reg.pushManager?.getSubscription();if(!existing)await reg.showNotification(title(latest,lang),{body:body(latest,lang),tag:latest.id,icon:import.meta.env.BASE_URL+'icons/smart-table.svg',vibrate:[180,70,180]});}).catch(()=>{});}}}seen.current=new Set(next.map(n=>n.id));},[lang])
