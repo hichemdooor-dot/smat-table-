@@ -31,7 +31,7 @@ export default function Dashboard({profile,lang,orders=[],tables=[],onNavigate,o
   return {days,revenue,todayRevenue,todayOrders,average:todayOrders?todayRevenue/todayOrders:0,popular:Object.entries(popular).sort((a,b)=>b[1]-a[1]).slice(0,3)}
  },[salesOrders,lang])
  const activeTables=new Set(orders.filter(o=>!['collected','cancelled'].includes(o.status)).map(o=>o.table_id).filter(Boolean)).size
- const max=Math.max(1,...metrics.days.map(d=>d.value)),chartTicks=Array.from({length:5},(_,i)=>max*(1-i/4)),compact=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1).replace(/\\.0$/,'')+'k':Math.round(v).toString(),points=metrics.days.map((d,i)=>({x:30+i*66,y:174-(d.value/max)*130})),line=points.map(p=>p.x+','+p.y).join(' ')
+ const max=Math.max(1,...metrics.days.map(d=>d.value)),chartTicks=Array.from({length:5},(_,i)=>max*(1-i/4)),compact=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1).replace(/\.0$/,'')+'k':Math.round(v).toString(),points=metrics.days.map((d,i)=>({x:30+i*66,y:174-(d.value/max)*130})),line=points.map(p=>p.x+','+p.y).join(' ')
  const dishFor=name=>dishes.find(x=>[x.name_fr,x.name_en,x.name_ar].includes(name))
  const status=o=>o.status==='ready'?t.ready:o.status==='new'?t.waiting:t.prep
  return <section className="st-dashboard" dir={dir}>
