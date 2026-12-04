@@ -15,7 +15,9 @@ export default function Analytics({profile,lang='fr'}){
   supabase.from('orders').select('id,created_at,status,order_items(quantity,unit_price,item_name_fr,item_name_en,item_name_ar)')
    .eq('restaurant_id',profile.restaurant_id).gte('created_at',since.toISOString()).neq('status','cancelled')
    .order('created_at',{ascending:true}).limit(2000)
-   .then(({data,error})=>{if(!active)return;if(error)setError(error.message);else setOrders(data||[]);setBusy(false)})
+   .then(({data,error})=>{if(!active)return;if(error)setError(error.message);else setOrders(data||[])})
+   .catch(err=>{if(active)setError(err.message||'Could not load analytics')})
+   .finally(()=>{if(active)setBusy(false)})
   return()=>{active=false}
  },[profile.restaurant_id])
  const dateKey=value=>{const d=new Date(value);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
