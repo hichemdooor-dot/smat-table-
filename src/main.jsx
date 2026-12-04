@@ -1,7 +1,7 @@
-import React from 'react'
+import React, { lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App.jsx'
-import Guest from './Guest.jsx'
+const App = lazy(() => import('./App.jsx'))
+const Guest = lazy(() => import('./Guest.jsx'))
 import './styles.css'
 
 if ('serviceWorker' in navigator) {
@@ -10,5 +10,7 @@ if ('serviceWorker' in navigator) {
 
 const tableQr = new URLSearchParams(window.location.search).get('table')
 createRoot(document.getElementById('root')).render(
-  <React.StrictMode>{tableQr ? <Guest qrToken={tableQr} /> : <App />}</React.StrictMode>
+  <Suspense fallback={<main className="setup" role="status"><section className="setup-card">SMART TABLE · Loading…</section></main>}>
+    <React.StrictMode>{tableQr ? <Guest qrToken={tableQr} /> : <App />}</React.StrictMode>
+  </Suspense>
 )
